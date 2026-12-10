@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Nuevo Yo</title>
+<style>
+:root{
+  --bg:#0E1013; --header:#0E1013; --col:#0E1013; --card:#1C2836; --border:#98A4B3;
+  --text:#F0F2F4; --muted:#98A4B3; --accent:#98A4B3; --ok:#22c55e;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:90px}
+h1,h2,h3,h4{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.err{color:#fca5a5;font-size:.9rem;min-height:1.2em;margin-top:8px}
+.ok{color:#86efac;font-size:.9rem;min-height:1.2em;margin-top:8px}
+.version{text-align:center;color:#1C2836;font-size:.78rem;margin-top:24px}
+
+/* Inicio de sesión */
+#screenLogin{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;z-index:20}
+.login-box{width:100%;max-width:380px;background:var(--col);border:1px solid var(--border);border-radius:16px;padding:22px}
+.login-box h1{font-size:1.4rem;margin-bottom:6px}
+.login-box h2{font-size:1.15rem;margin-bottom:6px}
+.person-list{display:grid;gap:8px;margin:14px 0}
+.person-btn{text-align:left;font-size:1.05rem;padding:14px}
+.pin{text-align:center;font-size:1.8rem;letter-spacing:.5em;padding:12px}
+
+/* Cabecera */
+header{position:sticky;top:0;z-index:5;background:var(--header);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hdr-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.25rem;font-weight:600}
+.who{color:var(--muted);font-size:.88rem}
+.hdr-right{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Avisos */
+.alert{margin:14px 14px 0;background:#1C2836;border:1px solid #ef4444;border-radius:12px;padding:12px}
+.alert-head{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-weight:600;margin-bottom:6px}
+.pill{color:#fff;border-radius:999px;padding:3px 10px;font-size:.82rem}
+.alert-item{display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--text);padding:6px 2px;font-size:.95rem;cursor:pointer;font-family:inherit}
+
+main{padding:14px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.column{background:var(--col);border-radius:14px;padding:12px;border:1px solid #1C2836;min-height:120px;transition:background .15s,border-color .15s}
+.column.drop-target{background:#1C2836;border-color:var(--accent)}
+.col-title{margin:4px 0 12px;text-align:center;font-size:1.1rem;font-weight:600;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{color:#fff;border-radius:8px;padding:2px 10px;font-size:.9rem}
+.count{color:var(--muted);font-size:.85rem;font-weight:400}
+.tag{color:#fff;border-radius:6px;padding:1px 7px;font-size:.78rem;font-weight:600;margin-left:4px;display:inline-block}
+.today-head{text-align:center;margin:4px 0 14px}
+.today-head h2{font-size:1.25rem}
+.today-wrap{max-width:720px;margin:0 auto}
+
+/* Tareas */
+.task{background:var(--card);border:1px solid #1C2836;border-left:4px solid #98A4B3;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.task.urg-late{border-left-color:#ef4444}
+.task.urg-soon{border-left-color:#f97316}
+.task.urg-today{border-left-color:#f59e0b}
+.task.urg-tomorrow{border-left-color:#1C2836}
+.task.is-done{border-left-color:var(--ok);opacity:.8}
+.task.is-done .task-title{text-decoration:line-through;color:var(--muted)}
+.task.is-habit{border-left-color:#98A4B3}
+.task.is-habit.habit-ok{border-left-color:var(--ok)}
+.task.dragging{opacity:.35}
+.task-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.task-title{font-weight:600;font-size:1.05rem;word-break:break-word;flex:1}
+.task-meta{color:var(--text);opacity:.85;font-size:.88rem;margin-top:6px;line-height:1.55}
+.task-meta strong{color:var(--text)}
+.handle{touch-action:none;cursor:grab;user-select:none;color:var(--muted);font-size:1.3rem;line-height:1;padding:3px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--border)}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--bg);border:1px solid var(--border);color:#F0F2F4;border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;font-family:inherit;max-width:100%;word-break:break-word;text-align:left}
+.chip:active{opacity:.7}
+.empty{color:var(--muted);text-align:center;font-size:.9rem;padding:18px 0}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.95;box-shadow:0 12px 28px rgba(0,0,0,.6);transform:rotate(2deg);margin:0!important}
+
+/* Realizadas */
+.done-wrap{max-width:900px;margin:0 auto}
+.done-wrap h2{margin:4px 0 12px;text-align:center}
+.done-item{background:var(--card);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+
+/* Ajustes */
+.settings-wrap{max-width:900px;margin:0 auto}
+.settings-wrap > h2{margin:4px 0 14px;text-align:center}
+.card-box{background:var(--col);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.card-box h3{margin:0 0 12px;font-size:1.1rem}
+.sub-h{margin:16px 0 8px;font-size:.95rem;color:var(--muted)}
+.col-item{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px}
+.col-item input[type=text]{flex:1;min-width:140px}
+.col-item input[type=color],.add-line input[type=color]{width:56px;height:44px;padding:3px;flex:0 0 auto;cursor:pointer}
+.add-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.add-line input[type=text]{flex:1;min-width:160px}
+.add-line .err{width:100%}
+.person-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:10px}
+.person-head{font-size:1.05rem}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.row-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pin-form{display:grid;gap:8px}
+.pin-form input{max-width:260px}
+
+/* Microtareas */
+.micro-add{display:flex;gap:8px;align-items:center}
+.micro-add input{flex:1}
+.micro-list{display:grid;gap:6px;margin-top:8px}
+.micro-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 10px}
+.micro-row > span{word-break:break-word;flex:1}
+.micro-tools{display:flex;gap:4px;align-items:center}
+.micro-row .att-list{width:100%}
+.micro-del{background:transparent;border:none;color:#fca5a5;font-size:1.1rem;cursor:pointer;padding:2px 6px;font-family:inherit}
+.micro-detail{display:grid;gap:6px}
+.micro-block{display:grid;gap:4px}
+.micro-check{display:flex;align-items:flex-start;gap:10px;color:var(--text);margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-size:1rem;cursor:pointer}
+.micro-check input{width:18px;height:18px;margin:3px 0 0;padding:0;flex:0 0 auto}
+.micro-check input:disabled{opacity:.5;cursor:default}
+.micro-done{color:var(--muted);text-decoration:line-through}
+
+/* Adjuntos */
+.att-list{display:grid;gap:6px;margin-top:8px}
+.att-item{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:6px 8px;font-size:.9rem}
+.att-ico{font-size:1rem}
+.att-del{background:transparent;border:none;color:#fca5a5;cursor:pointer;font-size:1rem;padding:2px 6px;font-family:inherit}
+.att-open{flex:1;min-width:140px;background:transparent;border:none;color:#F0F2F4;text-align:left;font:inherit;font-weight:600;cursor:pointer;padding:6px 4px;word-break:break-word;text-decoration:underline;text-underline-offset:3px}
+.att-open:active{opacity:.7}
+.add-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.add-row .btn{flex:1;min-width:140px}
+.lock-note{background:#1C2836;border-radius:10px;padding:10px;margin-top:12px;font-size:.92rem;line-height:1.5}
+.habit-box{background:var(--bg);border:1px solid #98A4B3;border-radius:12px;padding:12px;margin-top:12px;line-height:1.6}
+#mediaPlayer{width:100%;max-height:70vh;border-radius:10px;background:#000}
+#ytFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}
+#ovMedia .mactions{align-items:center}
+#ovMedia .mactions .btn{text-decoration:none;display:inline-block}
+
+/* Botones */
+.btn{border:none;border-radius:10px;padding:10px 14px;font-size:.95rem;font-weight:600;color:#fff;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-blue{background:#1C2836;border:1px solid #98A4B3}
+.btn-green{background:var(--ok)}
+.btn-danger{background:#b91c1c}
+.btn-slate{background:#1C2836}
+.btn-purple{background:#1C2836;border:1px solid #98A4B3}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-sm{padding:7px 11px;font-size:.85rem}
+.btn-xs{padding:4px 8px;font-size:.78rem}
+.btn-block{width:100%}
+.fab{position:fixed;right:18px;bottom:18px;box-shadow:0 6px 16px rgba(0,0,0,.55);border-radius:999px;padding:14px 20px;z-index:4}
+
+/* Modales */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.open{display:flex}
+.modal{background:var(--col);border:1px solid var(--border);border-radius:14px;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto}
+.modal h2{margin:0 0 12px;font-size:1.2rem}
+.modal.wide{max-width:560px}
+label{display:block;color:var(--muted);font-size:.9rem;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent)}
+input[type=date],input[type=time]{color-scheme:dark}
+.check-list{display:grid;gap:8px;margin-top:6px}
+.check{display:flex;align-items:center;gap:10px;color:var(--text);margin:0;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-size:1rem;cursor:pointer}
+.check input{width:18px;height:18px;margin:0;padding:0}
+.mactions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.choices{display:grid;gap:8px;margin-top:12px}
+.support-text{white-space:pre-wrap;word-break:break-word;line-height:1.6;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px}
+.support-note{line-height:1.6;color:#F0F2F4}
+
+/* Bienvenida: tarjeta llamativa, distinta de cualquier texto legal */
+#ovWelcome{transition:background-color .8s ease;padding:14px}
+#ovWelcome.closing{background:rgba(0,0,0,0)}
+.welcome-card{width:100%;max-width:520px;max-height:94vh;overflow-y:auto;border-radius:22px;background:linear-gradient(170deg,#1C2836 0%,#0E1013 65%);border:1px solid #98A4B3;box-shadow:0 20px 60px rgba(59,130,246,.35);will-change:transform,opacity}
+.linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem;padding:4px}
+.terms-text{max-height:50vh;overflow-y:auto;line-height:1.6;font-size:.95rem;background:#0E1013;border:1px solid #1C2836;border-radius:10px;padding:12px}
+.terms-text h3{font-size:1rem;margin:14px 0 4px}
+.terms-text p{margin:0 0 8px}
+.welcome-top{padding:26px 22px 18px;text-align:center;background:linear-gradient(135deg,#1C2836,#1C2836)}
+.welcome-top .sun{font-size:2.6rem;line-height:1}
+.welcome-top h2{margin:8px 0 0;font-size:1.45rem;color:#fff;line-height:1.25}
+.welcome-body{padding:20px 22px 6px}
+.welcome-body p{line-height:1.7;margin:0 0 14px;font-size:1.05rem;color:#F0F2F4}
+.welcome-body .hl{display:inline-block;margin-top:4px;padding:6px 12px;border-left:4px solid #22c55e;background:rgba(34,197,94,.14);border-radius:10px;font-weight:700;color:#bbf7d0}
+.welcome-foot{padding:8px 22px 22px}
+.btn-welcome{width:100%;padding:15px;font-size:1.05rem;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 8px 20px rgba(34,197,94,.35)}
+
+/* Detalles */
+.det-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.det-label{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}
+.det-text{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;line-height:1.5}
+.det-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.det-actions .btn{flex:1;min-width:100px}
+
+/* ===== Diseño v15: bordes uniformes y tarjetas de fase ===== */
+input,select,textarea,.btn,.micro-row,.att-item,.col-item,.person-card,.card-box,.modal,.done-item,.task,.phase-card,.phase-hero,.alert{border-radius:12px}
+.btn,input,select,textarea{border-radius:10px}
+.card-box{border-radius:16px;border:1px solid #1C2836}
+.modal{border-radius:16px;border:1px solid #1C2836}
+header{border-bottom:1px solid #1C2836}
+.board{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:stretch}
+.phase-card{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--col);border:1px solid #1C2836;border-radius:16px;padding:18px;cursor:pointer;font-family:inherit;color:var(--text);min-height:180px;transition:border-color .15s,transform .15s;width:100%}
+.phase-card:hover{border-color:#98A4B3;transform:translateY(-2px)}
+.phase-card:focus-visible{outline:2px solid #98A4B3;outline-offset:3px}
+.phase-badge{align-self:flex-start;color:#F0F2F4;border-radius:999px;padding:5px 12px;font-size:.92rem;font-weight:600;line-height:1.2;border:1px solid rgba(240,242,244,.18)}
+.phase-desc{color:#F0F2F4;opacity:.88;font-size:.95rem;line-height:1.55;flex:1}
+.phase-foot{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);border-top:1px solid #1C2836;padding-top:10px}
+.phase-wrap{max-width:820px;margin:0 auto}
+.phase-top{margin:4px 0 14px}
+.phase-hero{background:var(--col);border:1px solid #1C2836;border-radius:16px;padding:18px 20px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.phase-hero .phase-desc{opacity:1;font-size:1rem}
+.task,.task.urg-late,.task.urg-soon,.task.urg-today,.task.urg-tomorrow,.task.is-done,.task.is-habit,.task.is-habit.habit-ok{border:1px solid #1C2836;border-left-width:1px;border-left-style:solid;border-left-color:#1C2836}
+.task{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:inset 4px 0 0 var(--stripe,#98A4B3);cursor:pointer;transition:border-color .15s}
+.task:hover{border-color:#98A4B3}
+.task.urg-late{--stripe:#ef4444}
+.task.urg-soon{--stripe:#f97316}
+.task.urg-today{--stripe:#f59e0b}
+.task.urg-tomorrow{--stripe:#274C77}
+.task.is-done{--stripe:#22c55e}
+.task.is-habit{--stripe:#98A4B3}
+.task.is-habit.habit-ok{--stripe:#22c55e}
+.task.is-paused{opacity:.72}
+.task-title{display:block;font-size:1.02rem;line-height:1.35}
+.task-meta .tag{margin-left:0;margin-right:6px}
+.task-meta{line-height:1.7}
+.kind-tag{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);border:1px solid #98A4B3;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.done-item{background:var(--card);border:1px solid #1C2836;border-radius:14px;box-shadow:inset 4px 0 0 #22c55e;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.micro-row{flex-wrap:wrap;align-items:center}
+.micro-edit{flex:1;min-width:160px;padding:8px 10px;font-size:.95rem;border-radius:10px}
+.micro-tools{flex-wrap:wrap}
+.chip{border-radius:999px}
+.tag{border-radius:999px;padding:2px 9px}
+.modal h2,.card-box h3{letter-spacing:.005em}
+textarea{min-height:110px;line-height:1.5}
+.btn{transition:background-color .15s,border-color .15s,transform .05s}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #98A4B3;outline-offset:2px}
+.version{letter-spacing:.02em}
+.linkbtn:focus-visible{outline:2px solid #98A4B3;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<!-- ===== INICIO DE SESIÓN ===== -->
+<section id="screenLogin">
+  <button type="button" class="linkbtn" id="btnTermsLogin" style="position:absolute;bottom:12px;left:0;right:0;text-align:center">Términos y condiciones</button>
+  <div class="login-box">
+    <h1>Mi Nuevo Yo</h1>
+
+    <div id="viewPick" hidden>
+      <p class="muted">Selecciona tu nombre para entrar:</p>
+      <div class="person-list" id="personButtons"></div>
+    </div>
+
+    <form id="viewPin" hidden>
+      <p>Hola, <strong id="pinName"></strong>. Ingresa tu PIN de 4 dígitos:</p>
+      <input id="pinInput" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div class="err" id="pinErr"></div>
+      <div class="mactions">
+        <button type="button" class="btn btn-ghost" id="btnPinBack">Volver</button>
+        <button type="submit" class="btn btn-blue">Entrar</button>
+      </div>
+    </form>
+
+    <form id="viewNew" hidden>
+      <h2>Crea la cuenta de administrador</h2>
+      <p class="muted small">Esta persona podrá entrar a Ajustes y dar permisos a los demás.</p>
+      <label for="nName">Nombre</label>
+      <input id="nName" maxlength="40" autocomplete="off">
+      <label for="nPin">PIN (4 dígitos)</label>
+      <input id="nPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label for="nPin2">Repite el PIN</label>
+      <input id="nPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div class="err" id="nErr"></div>
+      <div class="mactions">
+        <button type="submit" class="btn btn-blue">Crear y entrar</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== APLICACIÓN ===== -->
+<div id="app" hidden>
+  <header>
+    <div class="hdr-left">
+      <h1>Mi Nuevo Yo</h1>
+      <span class="who" id="whoName"></span>
+    </div>
+    <div class="hdr-right">
+      <button class="btn btn-purple btn-sm" id="btnSupport">Apoyo</button>
+      <button class="btn btn-ghost btn-sm" id="btnToday">Hoy</button>
+      <button class="btn btn-ghost btn-sm" id="btnWelcomeOpen">Bienvenida</button>
+      <button class="btn btn-ghost btn-sm" id="btnAccount">Mi cuenta</button>
+      <button class="btn btn-ghost btn-sm" id="btnExport">Exportar</button>
+      <button class="btn btn-ghost btn-sm" id="btnImport">Importar</button>
+      <button class="btn btn-ghost btn-sm" id="btnSettings" hidden>Ajustes</button>
+      <button class="btn btn-ghost btn-sm" id="btnView">Realizadas (0)</button>
+      <button class="btn btn-ghost btn-sm" id="btnLogout">Salir</button>
+    </div>
+  </header>
+
+  <div class="alert" id="alertBanner" hidden></div>
+
+  <main>
+    <div id="boardView">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div id="todayView" hidden class="today-wrap">
+      <div class="today-head"><h2 id="todayTitle">Hoy</h2><div class="muted small">Tus tareas de hoy y tus hábitos diarios</div></div>
+      <div id="todayList"></div>
+    </div>
+
+    <div id="phaseView" hidden class="phase-wrap">
+      <div class="phase-top"><button type="button" class="btn btn-ghost btn-sm" id="btnPhaseBack">Volver a fases</button></div>
+      <div id="phaseHead"></div>
+      <div id="phaseList"></div>
+    </div>
+
+    <div id="doneView" hidden class="done-wrap">
+      <h2>Tareas realizadas</h2>
+      <div id="doneList"></div>
+    </div>
+
+    <div id="settingsView" hidden class="settings-wrap">
+      <h2>Ajustes del administrador</h2>
+
+      <section class="card-box">
+        <h3>Fases</h3>
+        <div id="setCols"></div>
+        <h4 class="sub-h">Agregar fase</h4>
+        <form id="formCol" class="add-line" novalidate>
+          <input id="cName" maxlength="30" placeholder="Nombre de la fase" autocomplete="off">
+          <input id="cColor" type="color" value="#1C2836" aria-label="Color">
+          <button type="submit" class="btn btn-blue">Agregar</button>
+          <div class="err" id="cErr"></div>
+        </form>
+      </section>
+
+      <section class="card-box">
+        <h3>Apoyo para momentos difíciles</h3>
+        <p class="muted small" style="margin:0 0 8px;line-height:1.5">Escribe aquí los contactos de apoyo que quieres que vean las personas: líneas de ayuda, personas de confianza, un centro de salud. Se muestra en el botón Apoyo.</p>
+        <textarea id="setSupport" maxlength="1000" data-support placeholder="Ej.: Línea de ayuda: … · Mi hermana: … · Centro de salud: …"></textarea>
+      </section>
+
+      <section class="card-box">
+        <h3>Personas y permisos</h3>
+        <div id="setPeople"></div>
+        <h4 class="sub-h">Agregar persona</h4>
+        <form id="formPerson" novalidate>
+          <label for="pName">Nombre</label>
+          <input id="pName" maxlength="40" autocomplete="off">
+          <label for="pPin">PIN (4 dígitos)</label>
+          <input id="pPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+          <label for="pPin2">Repite el PIN</label>
+          <input id="pPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+          <label class="check" style="margin-top:12px"><input id="pAdmin" type="checkbox"> Es administrador</label>
+          <div class="err" id="pErr"></div>
+          <div class="mactions">
+            <button type="submit" class="btn btn-blue">Agregar persona</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card-box">
+        <h3>Textos de la app</h3>
+        <label for="txtWelcome">Bienvenida (cada párrafo separado por una línea en blanco)</label>
+        <textarea id="txtWelcome" rows="8" maxlength="6000"></textarea>
+        <label for="txtTerms">Términos y condiciones (cada título empieza con "# ", y los párrafos van separados por una línea en blanco)</label>
+        <textarea id="txtTerms" rows="14" maxlength="30000"></textarea>
+        <div class="mactions" style="justify-content:flex-start">
+          <button type="button" class="btn btn-blue" id="btnSaveTexts">Guardar textos</button>
+        </div>
+        <div class="err" id="txtErr"></div>
+        <p class="muted small" style="margin:6px 0 0;line-height:1.5">Si cambias los términos, cada persona deberá aceptarlos de nuevo al entrar.</p>
+      </section>
+      <section class="card-box">
+        <h3>Contenido de las fases</h3>
+        <p class="muted small" id="contentStatus" style="margin:0 0 10px;line-height:1.5"></p>
+        <button type="button" class="btn btn-blue" id="btnApplyContent" data-apply-content hidden>Aplicar contenido nuevo</button>
+        <p class="muted small" style="margin:10px 0 0;line-height:1.5">Actualiza las fases y las tareas. Tu progreso se conserva. Las tareas que ya no están en el contenido nuevo pasan a Archivo.</p>
+      </section>
+      <section class="card-box">
+        <h3>Preparar para compartir</h3>
+        <p class="muted small" style="margin:0 0 12px;line-height:1.5">Borra las tareas, los archivos y las personas de prueba. Tu cuenta de administrador y las columnas se conservan.</p>
+        <button type="button" class="btn btn-danger" data-reset>Borrar datos de prueba</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="version"><button type="button" class="linkbtn" id="btnTerms">Términos y condiciones</button> · Mi Nuevo Yo · versión 15</div>
+  <button class="btn btn-blue fab" id="btnAdd">+ Agregar Tarea</button>
+</div>
+
+<!-- Selector de archivos compartido (videos, PDF y Word) -->
+<input type="file" id="fFile" hidden accept="video/*,.mp4,.mov,.webm,.m4v,.3gp,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+
+<!-- Modal: crear / editar tarea o hábito -->
+<div class="overlay" id="ovForm">
+  <form class="modal wide" id="formTask" novalidate>
+    <h2 id="formTitle">Nueva tarea</h2>
+
+    <label for="fTitle">Nombre</label>
+    <input id="fTitle" maxlength="120" autocomplete="off">
+
+    <label for="fKind">Tipo</label>
+    <select id="fKind">
+      <option value="tarea">Tarea (con fecha)</option>
+      <option value="habito">Hábito diario (se repite cada día)</option>
+    </select>
+
+    <label for="fDetails">Detalles</label>
+    <textarea id="fDetails" maxlength="2000" placeholder="Notas, lugar, materiales…"></textarea>
+
+    <label>Archivos y enlaces</label>
+    <div class="add-row">
+      <button type="button" class="btn btn-ghost btn-sm" data-task-file>📎 Adjuntar archivo</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-task-link>🔗 Agregar enlace (YouTube o Drive)</button>
+    </div>
+    <div id="fAttList"></div>
+    <div class="muted small" style="margin-top:6px">Videos, PDF o Word de hasta 50 MB. Para archivos más grandes, usa un enlace.</div>
+
+    <label for="fMicroInput">Pasos (microtareas)</label>
+    <div class="micro-add">
+      <input id="fMicroInput" maxlength="120" placeholder="Ej.: Hacer 10 flexiones" autocomplete="off">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnMicroAdd">Agregar</button>
+    </div>
+    <div class="micro-list" id="fMicroList"></div>
+
+
+    <label for="fColumn">Columna</label>
+    <select id="fColumn"></select>
+
+    <div id="fDateWrap">
+      <label for="fMode">Cuándo se hace</label>
+      <select id="fMode">
+        <option value="date">Solo una fecha (todo el día)</option>
+        <option value="time">Una fecha y hora exacta</option>
+      </select>
+      <label for="fDate">Fecha (opcional)</label>
+      <input type="date" id="fDate">
+      <div id="fTimeWrap" hidden>
+        <label for="fTime">Hora</label>
+        <input type="time" id="fTime" value="09:00">
+      </div>
+    </div>
+
+    <label class="check" id="fPauseWrap" style="margin-top:14px" hidden>
+      <input id="fPaused" type="checkbox"> En pausa (no aparece en Hoy ni genera avisos)
+    </label>
+    <label class="check" id="fLockWrap" style="margin-top:14px" hidden>
+      <input id="fLocked" type="checkbox"> Bloquear para otros usuarios (solo ver, finalizar y marcar pasos)
+    </label>
+
+    <div class="err" id="fErr"></div>
+    <div class="mactions">
+      <button type="button" class="btn btn-danger" id="btnFormDelete" hidden>Eliminar tarea</button>
+      <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-blue">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal: detalle -->
+<div class="overlay" id="ovDetail">
+  <div class="modal wide">
+    <h2 id="dTitle"></h2>
+    <div id="dBody"></div>
+    <div class="det-actions" id="dActions">
+      <button class="btn btn-blue" id="btnDEdit">Editar</button>
+      <button class="btn btn-ghost" id="btnDTransfer">Transferir</button>
+      <button class="btn btn-green" id="btnDStatus">Finalizar</button>
+      <button class="btn btn-slate" id="btnDLock">Bloquear tarea</button>
+      <button class="btn btn-ghost" id="btnDPause">Pausar</button>
+    </div>
+    <div class="mactions"><button class="btn btn-ghost" data-close>Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Modal: reproductor (video o YouTube) -->
+<div class="overlay" id="ovMedia">
+  <div class="modal wide">
+    <h2 id="mediaName"></h2>
+    <video id="mediaPlayer" controls playsinline></video>
+    <iframe id="ytFrame" hidden title="Video de YouTube"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="muted small" id="ytNote" hidden style="margin-top:10px;line-height:1.5"></div>
+    <div class="mactions">
+      <a class="btn btn-blue" id="ytOpen" href="#" target="_blank" rel="noopener" hidden>Abrir en YouTube</a>
+      <button type="button" class="btn btn-ghost" id="btnMediaClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: apoyo para momentos difíciles -->
+<div class="overlay" id="ovSupport">
+  <div class="modal">
+    <h2>Apoyo</h2>
+    <p class="support-note">Esta herramienta te acompaña en tu proceso, pero no sustituye la ayuda de profesionales.</p>
+    <p class="support-note"><strong>Si sientes que estás en peligro o no puedes mantenerte a salvo, busca ayuda ahora:</strong> llama a los servicios de emergencia de tu país (en Venezuela, el 911) o acude al centro de salud más cercano.</p>
+    <p class="support-note">No tienes que atravesar esto solo. Habla con alguien de confianza.</p>
+    <h3 class="sub-h" style="margin-top:14px">Contactos de tu equipo</h3>
+    <div class="support-text" id="supportText"></div>
+    <div class="mactions"><button class="btn btn-ghost" data-close>Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Modal: transferir -->
+<div class="overlay" id="ovTransfer">
+  <div class="modal">
+    <h2>Transferir tarea</h2>
+    <div class="task-meta" id="tInfo"></div>
+    <div class="choices" id="tChoices"></div>
+    <div class="mactions"><button class="btn btn-ghost" data-close>Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal: mi cuenta -->
+<div class="overlay" id="ovAccount">
+  <form class="modal" id="formAccount" novalidate>
+    <h2>Mi cuenta</h2>
+    <label for="aName">Mi nombre</label>
+    <input id="aName" maxlength="40" autocomplete="off">
+    <label for="aPin">Nuevo PIN (opcional, 4 dígitos)</label>
+    <input id="aPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Déjalo vacío para no cambiarlo">
+    <label for="aPin2">Repite el nuevo PIN</label>
+    <input id="aPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <div class="err" id="aErr"></div>
+    <div class="mactions">
+      <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-blue">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal: editar o crear fase -->
+<div class="overlay" id="ovPhase">
+  <form class="modal" id="formPhase" novalidate>
+    <h2 id="phTitle">Nueva fase</h2>
+    <label for="phName">Nombre</label>
+    <input id="phName" maxlength="40" autocomplete="off">
+    <label for="phDesc">Descripción</label>
+    <textarea id="phDesc" maxlength="400" placeholder="Qué se trabaja en esta fase"></textarea>
+    <label for="phColor">Color</label>
+    <input id="phColor" type="color" value="#274C77">
+    <label class="check" style="margin-top:12px"><input id="phAdv" type="checkbox"> Sección avanzada (solo hombres)</label>
+    <div class="err" id="phErr"></div>
+    <div class="mactions">
+      <button type="button" class="btn btn-danger" id="btnPhDelete">Eliminar fase</button>
+      <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-blue">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal: importar respaldo -->
+<div class="overlay" id="ovImport">
+  <div class="modal">
+    <h2>Importar respaldo</h2>
+    <div class="task-meta" id="impInfo"></div>
+    <div class="muted small" style="margin-top:12px;line-height:1.5">
+      <strong>Combinar:</strong> agrega lo que falta. Si una tarea existe en los dos lados, se conserva la versión modificada más recientemente. Los nombres, PIN y permisos de personas que ya existen en este dispositivo no cambian.<br>
+      <strong>Reemplazar todo:</strong> borra los datos actuales de este dispositivo y usa solo el respaldo.
+    </div>
+    <div class="mactions">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-green" id="btnImportMerge">Combinar</button>
+      <button class="btn btn-danger" id="btnImportReplace">Reemplazar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: sexo (se pide una vez por persona) -->
+<div class="overlay gate" id="ovGender" style="z-index:30">
+  <div class="modal">
+    <h2>Antes de entrar</h2>
+    <p class="muted small" style="line-height:1.5">Indica si eres hombre o mujer. Esto define qué secciones se muestran. Solo el administrador puede cambiarlo.</p>
+    <div class="mactions" style="justify-content:stretch">
+      <button type="button" class="btn btn-ghost" id="btnGenderH" style="flex:1">Soy hombre</button>
+      <button type="button" class="btn btn-ghost" id="btnGenderM" style="flex:1">Soy mujer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: aceptación de términos (obligatoria) -->
+<div class="overlay gate" id="ovTermsAccept" style="z-index:30">
+  <div class="modal wide">
+    <h2>Términos y condiciones de uso</h2>
+    <div class="terms-text" id="termsAcceptText"></div>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="termsCheck"> He leído y acepto los Términos y condiciones de uso.</label>
+    <div class="mactions">
+      <button type="button" class="btn btn-ghost" id="btnTermsDecline">No acepto</button>
+      <button type="button" class="btn btn-blue" id="btnTermsAccept" disabled>Aceptar y continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: lectura de términos -->
+<div class="overlay" id="ovTermsRead">
+  <div class="modal wide">
+    <h2>Términos y condiciones de uso</h2>
+    <div class="terms-text" id="termsReadText"></div>
+    <div class="mactions"><button class="btn btn-ghost" data-close>Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Modal: bienvenida (solo se cierra con su botón) -->
+<div class="overlay" id="ovWelcome">
+  <div class="welcome-card" id="welcomeCard" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-top">
+      <div class="sun" aria-hidden="true">🌅</div>
+      <h2 id="welcomeTitle">Bienvenido a tu nuevo comienzo</h2>
+    </div>
+    <div class="welcome-body" id="welcomeBody"></div>
+    <div class="welcome-foot">
+      <button type="button" class="btn btn-welcome" id="btnWelcome">Comenzar mi camino</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEYS=['gestionTareas_v8','gestionTareas_v5','gestionTareas_v4','gestionTareas_v3','gestionTareas_v2'];
+const SESSION_KEY='gestionTareas_sesion';
+const MAX_FILE=50*1024*1024;
+/* Contenido inicial (sin personas ni PIN). Se usa solo en un navegador que todavía no tiene datos guardados. */
+const SEED={"contentVersion":15,"persons":[],"columns":[{"id":"f1","name":"Fase 1 · Base","color":"#274C77","advanced":false,"desc":"Tu punto de partida. Dos hábitos simples que se repiten todos los días."},{"id":"f2","name":"Fase 2 · Calma","color":"#274C77","advanced":false,"desc":"Aprende a bajar el ritmo y a poner en palabras lo que sientes."},{"id":"f3","name":"Fase 3 · Orden","color":"#274C77","advanced":false,"desc":"Entiende tu dinero antes de tomar decisiones grandes."},{"id":"f4","name":"Fase 4 · Construir","color":"#274C77","advanced":false,"desc":"Cuando las bases ya son parte de tu rutina, puedes avanzar a proyectos."},{"id":"fav","name":"Avanzado · Reflexiones personales","color":"#7f1d1d","advanced":true,"desc":"Este material comparte experiencias personales. No es terapia ni un método garantizado. Si necesitas apoyo para algo que te afecta, busca a un profesional de confianza."},{"id":"arch","name":"Archivo","color":"#1C2836","advanced":false,"desc":"Contenido anterior, guardado. Puedes moverlo a otra fase desde Ajustes o desde la tarea."}],"tasks":[{"id":"nf1-hora","title":"Hora fija para levantarte","details":"Intención: Cuando suene la alarma, me levanto y abro la ventana.","kind":"habito","assignees":[],"deadline":"","dueMode":"habit","time":"","columnId":"f1","status":"pending","locked":true,"paused":false,"log":[],"auto":[],"attachments":[],"micro":[{"id":"nf1-hora-m0","text":"Elige una hora para levantarte y mantenla también los fines de semana, con una diferencia máxima de una hora.","done":false,"doneOn":null,"attachments":[]},{"id":"nf1-hora-m1","text":"Pon la alarma lejos de la cama, para que tengas que levantarte a apagarla.","done":false,"doneOn":null,"attachments":[]}],"order":0,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf1-caminar","title":"Caminar 10 minutos","details":"Intención: Después del desayuno, me pongo los zapatos y salgo a caminar.","kind":"habito","assignees":[],"deadline":"","dueMode":"habit","time":"","columnId":"f1","status":"pending","locked":true,"paused":false,"log":[],"auto":[],"attachments":[],"micro":[{"id":"nf1-caminar-m0","text":"Camina a un ritmo en el que puedas hablar, pero no cantar.","done":false,"doneOn":null,"attachments":[]},{"id":"nf1-caminar-m1","text":"Anota la hora en que empiezas.","done":false,"doneOn":null,"attachments":[]}],"order":1,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf2-meditar","title":"Meditar 5 a 10 minutos","details":"Intención: Después de caminar, me siento y pongo el temporizador.","kind":"habito","assignees":[],"deadline":"","dueMode":"habit","time":"","columnId":"f2","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[{"id":"nf2-meditar-m0","text":"Siéntate con la espalda recta y enfoca la atención en la respiración.","done":false,"doneOn":null,"attachments":[]},{"id":"nf2-meditar-m1","text":"Cuando la mente se distraiga, vuelve a la respiración sin juzgarte.","done":false,"doneOn":null,"attachments":[]}],"order":0,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf2-nombrar","title":"Nombrar lo que siento","details":"Intención: Cuando termine de meditar, digo una palabra que describa lo que siento.","kind":"habito","assignees":[],"deadline":"","dueMode":"habit","time":"","columnId":"f2","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[{"id":"nf2-nombrar-m0","text":"Di en voz alta una palabra que describa cómo te sientes, por ejemplo: cansado, tranquilo o ansioso.","done":false,"doneOn":null,"attachments":[]},{"id":"nf2-nombrar-m1","text":"Si quieres, escribe una frase más.","done":false,"doneOn":null,"attachments":[]}],"order":1,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf3-gastos","title":"Registrar gastos","details":"Intención: Cuando pague algo, lo anoto en el mismo momento.","kind":"habito","assignees":[],"deadline":"","dueMode":"habit","time":"","columnId":"f3","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[{"id":"nf3-gastos-m0","text":"Anota cada gasto del día en tu teléfono o en una hoja.","done":false,"doneOn":null,"attachments":[]},{"id":"nf3-gastos-m1","text":"Revisa el total cada domingo.","done":false,"doneOn":null,"attachments":[]}],"order":0,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf3-l9","title":"Semana 9 · ¿A dónde se va mi dinero?","details":"Lección corta de la semana 9.","kind":"tarea","assignees":[],"deadline":"","dueMode":"date","time":"","columnId":"f3","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[],"order":3,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf3-l10","title":"Semana 10 · Gastos necesarios y opcionales","details":"Lección corta de la semana 10.","kind":"tarea","assignees":[],"deadline":"","dueMode":"date","time":"","columnId":"f3","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[],"order":4,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf3-l11","title":"Semana 11 · Por qué un fondo para imprevistos va primero","details":"Lección corta de la semana 11.","kind":"tarea","assignees":[],"deadline":"","dueMode":"date","time":"","columnId":"f3","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[],"order":5,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"nf3-l12","title":"Semana 12 · Preguntas antes de invertir o emprender","details":"Lección corta de la semana 12.","kind":"tarea","assignees":[],"deadline":"","dueMode":"date","time":"","columnId":"f3","status":"pending","locked":true,"paused":true,"log":[],"auto":[],"attachments":[],"micro":[],"order":6,"createdBy":"","createdAt":1,"updatedAt":1},{"id":"mx3rdix5ab4fs7","title":"Finanzas para empezar a construir tu nuevo YO","details":"Para avanzar en la vida de la finanzas y los negocios hay que entender bien el dinero","assignees":[],"deadline":"","createdBy":"","createdAt":1796072806409,"columnId":"f3","status":"pending","dueMode":"date","time":"","micro":[],"updatedAt":1796787058727,"locked":true,"attachments":[],"kind":"tarea","log":[],"order":1,"paused":true},{"id":"mx8dwqc9gwqr4j","title":"Entender bien el dinero","details":"Aprende como funciona y hazlo trabajar para ti","assignees":[],"deadline":"","createdBy":"","createdAt":1796352518745,"columnId":"f3","status":"pending","dueMode":"date","time":"","micro":[],"locked":true,"attachments":[],"updatedAt":1796773454760,"kind":"tarea","log":[],"order":2,"paused":true},{"id":"mx3mo7czkp4brn","title":"IDEAS DE NEGOCIOS","details":"Haz una lista de negocios que puedes hacer con tu tiempo actual.\nA partir de este momento vas a tener siempre a mano un cuaderno de bolsillo y algo con que escribir para que anotes cada vez que tengas una idea millonaria.","assignees":[],"deadline":"","createdBy":"","createdAt":1796064906563,"updatedAt":1796787949943,"columnId":"f4","status":"pending","dueMode":"date","time":"","micro":[{"id":"mxaimbax3k6xfk","text":"Crear una lista de 10 negocios","done":false,"doneOn":null,"attachments":[]},{"id":"mxaimmv2g3s8l0","text":"Crear una lista de 10 negocios diferentes a la otra","done":false,"doneOn":null,"attachments":[]}],"locked":true,"attachments":[{"id":"mxbft9aquaa4ee","kind":"link","name":"drive.google.com","url":"https://drive.google.com/file/d/18L-c1hHStjzgQyZJfie25e55OVHHq0le/view?usp=sharing","added":1796537114456}],"kind":"tarea","log":[],"order":0,"paused":true},{"id":"mxcsr39xdn9byr","title":"INVERSIONES BASICAS","details":"Las bases del trading","assignees":[],"deadline":"","columnId":"f4","dueMode":"date","time":"","micro":[],"attachments":[],"locked":true,"status":"pending","createdBy":"","createdAt":1796619314517,"updatedAt":1796787978023,"kind":"tarea","log":[],"order":1,"paused":true},{"id":"mxb4ts5vcd6blb","title":"MASCULINIDAD","details":"Realiza una cantidad de lagartijas flexiones de pecho o con el nombre que las conozca vas a hacer tantas como puede tu cuerpo hasta que ya no puedas más y cuando te detengas haz una más","assignees":[],"deadline":"","columnId":"fav","dueMode":"date","time":"","micro":[{"id":"mxb4sags6da1ab","text":"20 FLEXIONES DE PECHO *3","done":false,"doneOn":null,"attachments":[]},{"id":"mxb4sgzmkqybx9","text":"20 SENTADILLAS *3","done":false,"doneOn":null,"attachments":[]},{"id":"mxb4tk7ufccbl6","text":"20 LEVANTAMIENTO DE GLUTEOS PUENTE *3","done":false,"doneOn":null,"attachments":[]}],"status":"pending","createdBy":"","createdAt":1796518663123,"updatedAt":1796787784351,"locked":true,"attachments":[],"kind":"tarea","log":[],"order":0,"paused":false},{"id":"mxcdtdysc2leam","title":"COMO CONTROLAR EL DESEO SEXUAL","details":"Este es el primer paso para des-sexualizar tu cerebro","assignees":[],"deadline":"","columnId":"fav","dueMode":"date","time":"","micro":[],"attachments":[],"locked":true,"status":"pending","createdBy":"","createdAt":1796594227444,"updatedAt":1796773502432,"kind":"tarea","log":[],"order":1,"paused":false},{"id":"mxcf2kg2ynim1r","title":"LA TRANSMUTACION DE LA ENERGIA SEXUAL","details":"Napoleón Hill dedico un capitulo completo a explicar la Transmutación de la Energía Sexual en su libro Piense y Hágase Rico","assignees":[],"deadline":"","columnId":"fav","dueMode":"date","time":"","micro":[],"attachments":[],"locked":true,"status":"pending","createdBy":"","createdAt":1796596335362,"updatedAt":1796773469584,"kind":"tarea","log":[],"order":2,"paused":false},{"id":"mx3oj1uc7gecu1","title":"Hacer ejercicios","details":"30 flexiones\n30 sentadillas\n30 puentes","assignees":[],"deadline":"","createdBy":"","createdAt":1796068025364,"columnId":"arch","status":"pending","dueMode":"date","time":"","micro":[{"id":"mxc1s82vfyc0z5","text":"Sesión de entrenamiento","done":false,"doneOn":null,"attachments":[{"id":"mxc1seztpunag4","kind":"youtube","name":"Entrena","url":"https://www.youtube.com/watch?v=28UKYA7C8m0","videoId":"28UKYA7C8m0","added":1796574026729}]}],"updatedAt":1796786995232,"locked":true,"attachments":[],"kind":"tarea","log":[],"order":0,"paused":true},{"id":"mx3rbivj3w0rq6","title":"BIENVENIDA","details":"Este mensaje lo estás recibiendo de una persona que estuvo exactamente en tu lugar, en el hueco en el que te encuentras en este momento, y logró salir. Quiero que respires profundamente. Felicidades por llegar aquí. Te damos la más sincera bienvenida y esperamos que muy pronto estés en la situación que quieres estar…\n\nEs importante que sepas que a partir de este momento tu vida va a cambiar. Has llegado aquí por una razón: necesitas hacer las cosas diferentes para cambiar tu situación. Muchas veces creemos que haciendo las mismas cosas vamos a obtener resultados diferentes, y ese es un error. Pero has tomado una gran decisión al llegar hasta aquí. A partir de ahora vas a avanzar paso a paso, un día a la vez.","assignees":[],"deadline":"2027-01-01","createdBy":"","createdAt":1796072713043,"columnId":"f1","status":"pending","updatedAt":1796828995078,"dueMode":"time","time":"05:00","micro":[],"locked":true,"attachments":[],"kind":"tarea","log":[],"order":2,"paused":false},{"id":"mx3mpd8goalzz6","title":"LA ORACION","details":"JUAN 1.1: «En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.»\nSé que ahora mismo todo puede parecer cuesta arriba y que salir de este bache emocional y financiero se siente agotador, pero quiero recordarte algo muy valioso que tienes a tu favor.\nA veces pasamos por alto el enorme poder que tiene nuestra propia voz, especialmente cuando las cosas no salen bien. Todo cambio en la vida empieza por una intención, por esa primera idea o palabra con la que decides empezar de nuevo. En los momentos difíciles, es completamente humano sentir frustración o ganas de quejarse, pero cuidar lo que nos decimos a nosotros mismos es el primer paso para sanar y reconstruirnos.\nTu palabra tiene el poder de sostenerte. No necesitas tener todas las respuestas hoy ni fingir que todo es perfecto; basta con empezar a hablarte con compasión, con paciencia y con la firmeza de que vas a salir adelante. Cuando poco a poco alineas tus pensamientos, tus palabras y tus pequeñas acciones diarias, empiezas a crear un camino nuevo y más estable para ti. No estás solo en esto, y cada palabra de aliento que te des hoy es un ladrillo más para construir tu tranquilidad.","assignees":[],"deadline":"2027-01-01","createdBy":"","createdAt":1796064960832,"columnId":"f1","status":"pending","updatedAt":1796829042701,"dueMode":"time","time":"05:30","micro":[],"locked":true,"attachments":[],"kind":"tarea","log":[],"order":3,"paused":false},{"id":"mxddes3qmt4uh2","title":"LA PRIMERA ORACION DEL DIA","details":"Ya viste el poder que tiene la oración con su fundamento en el libro donde encontramos mas sabiduría. La Biblia.\nAquí tienes una maravillosa oración para descargar y ver en cualquier momento y lugar.","assignees":[],"deadline":"2027-01-01","columnId":"f1","dueMode":"time","time":"06:00","micro":[],"attachments":[],"locked":true,"status":"pending","createdBy":"","createdAt":1796654012102,"updatedAt":1796829070317,"kind":"tarea","log":[],"order":4,"paused":false},{"id":"mxe44t5vhh2j5y","title":"EL MANUAL","details":"Aquí encontraras una plantillas de hábitos diarios, y una de tareas diarias","assignees":[],"deadline":"","columnId":"arch","dueMode":"date","time":"","micro":[],"attachments":[],"locked":true,"status":"pending","createdBy":"","createdAt":1796698896547,"updatedAt":1796838595341,"kind":"tarea","log":[],"order":4,"paused":true},{"id":"mxflgj8fo7or0f","title":"LISTA DE HABITOS DIARIOS","details":"Debes completarlos todos los días, durante los siguientes 90 días","kind":"habito","assignees":[],"deadline":"2026-12-08","columnId":"arch","dueMode":"habit","time":"","micro":[{"id":"mxflcscfypjjwg","text":"Levántate a las 5:00am","done":false,"doneOn":null,"attachments":[]},{"id":"mxfldr3qe5fg1l","text":"Cero vicios (nada de fiestas, alcohol, porno, juegos nada)","done":false,"doneOn":null,"attachments":[]},{"id":"mxfle4imdus88z","text":"Cero comida chatarra durante 90 días","done":false,"doneOn":null,"attachments":[]},{"id":"mxflevo7z3iu91","text":"Cero drogas, nicotina, ni otras cosas","done":false,"doneOn":null,"attachments":[]},{"id":"mxflffqns1r4w7","text":"Tomar 3 litros de agua al día MIDELOS y tomalos","done":false,"doneOn":null,"attachments":[]},{"id":"mxfliq3bftgduo","text":"50 flexiones en nivel básico aumenta todos los días hasta llegar a 100","done":false,"doneOn":null,"attachments":[]},{"id":"mxfljavzz236rn","text":"Leer 30 minutos","done":false,"doneOn":null,"attachments":[]}],"attachments":[],"locked":true,"log":[],"status":"pending","createdBy":"","createdAt":1796788463199,"updatedAt":1796788600047,"order":5,"paused":true},{"id":"mxflsl3b7v4tub","title":"REPROGRAMACION","details":"Busca un sitio con calma para hacer este ejercicio a diario en la mañana y antes de dormir \nDebes convencer a tu mente que lo mejor esta por venir, que quieres cosas grandes y que estas dispuesto a dar a cambio para lograr tus objetivos...","kind":"habito","assignees":[],"deadline":"2026-12-09","columnId":"arch","dueMode":"habit","time":"","micro":[],"attachments":[],"locked":true,"log":[],"status":"pending","createdBy":"","createdAt":1796789025479,"updatedAt":1796828200255,"order":6,"paused":true},{"id":"mxg9ihogkrsi7q","title":"El permiso que estabas esperando para volver a empezar","details":"Hacía un par de meses que no se veían. Desde que él se mudó a otra ciudad buscando nuevas oportunidades, sus conversaciones se habían reducido a llamadas rápidas y mensajes cortos en medio de la rutina. Por eso, aquel reencuentro frente al mar sabía distinto.\nApenas se sentaron en aquella terraza de madera, con el sol empezando a esconderse en el horizonte y dos tazas de café recién servidas, se fundieron en un abrazo largo, de esos que recargan el alma. Durante los primeros minutos, se pusieron al día entre sonrisas: él preguntó cómo estaban todos en casa, por los tíos, por la salud de la abuela y por la tranquilidad del barrio. Ella le respondió con ilusión, contándole cada detalle de la familia y asegurándole que, aunque todos lo extrañaban, estaban orgullosos de verlo luchar por sus sueños.\nPero cuando las anécdotas familiares terminaron y el murmullo de la tarde los envolvió, la sonrisa de él se fue apagando poco a poco. Bajó la mirada hacia su taza, dando vueltas a la cuchara, dejando al descubierto ese peso invisible en los hombros que solo una madre sabe notar.\n—A veces siento que me equivoqué en tantas cosas, mamá… —susurró él, con la voz entrecortada—. Que perdí demasiado tiempo y que ahora ya es tarde para empezar de nuevo.\nElla sonrió con esa calma que dan los años, acercó su mano hasta apoyarla con ternura sobre el hombro de su hijo y lo miró directo a los ojos, recordándole quién era realmente.\n—HIJO… DEJA EL PASADO ATRÁS, NO SE PUEDE CAMBIAR, OLVIDA LAS TRISTEZAS Y HAZ LO QUE TE GUSTE.\n\"Ese día entendió que salir adelante no empieza con un plan perfecto, sino con la decisión de soltar lo que ya no puedes cambiar. Aquí comienza tu nuevo punto de partida.\"","kind":"tarea","assignees":[],"deadline":"","columnId":"f1","dueMode":"date","time":"","micro":[],"attachments":[],"locked":true,"log":[],"status":"pending","createdBy":"","createdAt":1796828865282,"updatedAt":1796828865282,"order":5,"paused":false},{"id":"mxgfgs74k69g07","title":"EL SECRETO QUE MI ABUELA YA SABÍA (Y QUE ME SACÓ DEL ESTANCAMIENTO)","details":"Durante mucho tiempo me pregunté por qué la gente se esforzaba tanto en madrugar. Escuchaba a mi abuela repetir \"el que madruga recoge agua clara\", pero para mí era solo una frase vieja sin mucho sentido. Todo cambió cuando me topé con el libro El club de las 5 de la mañana. Al principio parecía exigente, así que decidí adaptarlo a mi realidad y simplificarlo al máximo: levantarme a las 5:00 a.m., mover el cuerpo, hacer una oración intensa y aprender algo nuevo. Con el tiempo, fui ajustando la fórmula hasta encontrar mi equilibrio actual: hoy mi mañana empieza a las 5:00 a.m. con ejercicio, meditación unida a una oración profunda y la lectura de la Biblia, dejando el aprendizaje para otro momento del día. No se trata de saberlo todo ni de tener una rutina perfecta, sino de ganar la primera batalla del día antes de que el mundo despierte.\nSalir de una mala racha empieza por construir un refugio diario que nadie te pueda quitar.","kind":"habito","assignees":[],"deadline":"2026-12-09","columnId":"arch","dueMode":"habit","time":"","micro":[],"attachments":[],"locked":true,"log":[],"status":"pending","createdBy":"","createdAt":1796838863298,"updatedAt":1796838863298,"order":8,"paused":true}],"settings":{"support":""},"adjuntos":{}};
+const $=id=>document.getElementById(id);
+
+const PERMS=[
+  {k:'crear',l:'Crear tareas y hábitos'},
+  {k:'editar',l:'Editar tareas'},
+  {k:'finalizar',l:'Finalizar y reabrir tareas'},
+  {k:'transferir',l:'Mover y transferir tareas'},
+  {k:'respaldo',l:'Exportar e importar'}
+];
+const DEFAULT_PERMS={crear:false,editar:false,finalizar:true,transferir:true,respaldo:false};
+const ALL_PERMS={crear:true,editar:true,finalizar:true,transferir:true,respaldo:true};
+const PALETTE=['#ef4444','#f59e0b','#14b8a6','#1C2836','#8b5cf6','#ec4899','#22c55e','#1C2836'];
+const URG_LABEL={late:'Vencida',soon:'Vence en menos de 1 hora',today:'Vence hoy',tomorrow:'Vence mañana'};
+const URG_COLOR={late:'#ef4444',soon:'#f97316',today:'#f59e0b',tomorrow:'#1C2836'};
+const ALERT_KINDS=['late','soon','today','tomorrow'];
+const ATT_ICON={video:'🎬',pdf:'📄',word:'📝',link:'🔗',youtube:'▶️'};
+const WELCOME=[
+  "Este mensaje lo estás recibiendo de una persona que estuvo exactamente en tu lugar, en el hueco en el que te encuentras en este momento, y logró salir. Quiero que respires profundamente. Felicidades por llegar aquí. Te damos la más sincera bienvenida y esperamos que muy pronto estés en la situación que quieres estar…",
+  "Es importante que sepas que a partir de este momento tu vida va a cambiar. Has llegado aquí por una razón: necesitas hacer las cosas diferentes para cambiar tu situación. Muchas veces creemos que haciendo las mismas cosas vamos a obtener resultados diferentes, y ese es un error. Pero has tomado una gran decisión al llegar hasta aquí. A partir de ahora vas a avanzar paso a paso, un día a la vez."
+];
+
+var seedFresh=false;
+let state=loadState();
+let currentId=null;
+let currentView='board';
+let currentPhase=null;
+let phaseEditId=null;
+let editingId=null, transferId=null, detailId=null, selectedPersonId=null;
+let draftAtt=[];
+let draftMicro=[];
+let attachTarget=null;
+let alertedKeys=new Set();
+let audioCtx=null;
+let checkTimer=null;
+let drag=null;
+let importData=null, importAdjuntos={};
+
+/* ---------- Datos ---------- */
+function defaultColumns(){
+  return [
+    {id:'c1',name:'Urgente',color:PALETTE[0]},
+    {id:'c2',name:'Importante',color:PALETTE[1]},
+    {id:'c3',name:'Hay que hacer',color:PALETTE[2]}
+  ];
+}
+/* Acepta datos de las versiones 2 a 8 y los deja en el formato actual */
+/* Asigna orden a las tareas que aún no lo tienen, respetando el orden por fecha que tenían */
+function assignOrder(tasks){
+  const groups={};
+  tasks.forEach(t=>{ const k=t.columnId+'|'+(t.status==='done'?'d':'p'); (groups[k]=groups[k]||[]).push(t); });
+  Object.values(groups).forEach(list=>{
+    if(!list.some(t=>typeof t.order!=='number')) return;
+    list.sort((a,b)=>a.status==='done'?(b.completedAt||0)-(a.completedAt||0):dueKey(a)-dueKey(b));
+    list.forEach((t,i)=>{ t.order=i; });
+  });
+}
+function nextOrder(colId){
+  const xs=state.tasks.filter(t=>t.columnId===colId&&t.status!=='done').map(t=>t.order||0);
+  return xs.length?Math.max(...xs)+1:0;
+}
+function moveTask(id,dir){
+  if(!isAdmin()){ notAllowed(); return; }
+  const t=findTask(id); if(!t) return;
+  const list=tasksIn(t.columnId).filter(x=>(x.status==='done')===(t.status==='done'));
+  const i=list.findIndex(x=>x.id===id), j=i+dir;
+  if(i<0||j<0||j>=list.length) return;
+  [list[i],list[j]]=[list[j],list[i]];
+  list.forEach((x,k)=>{ x.order=k; x.updatedAt=Date.now(); });
+  if(!saveState()) return;
+  renderAll();
+}
+function normalizeData(d){
+  const isOld=!Array.isArray(d.columns)||!d.columns.length;
+  const columns=isOld?defaultColumns():d.columns.map(c=>({id:c.id,name:String(c.name||'Columna'),color:c.color||PALETTE[0],advanced:!!c.advanced,desc:String(c.desc||'')}));
+  const colIds=new Set(columns.map(c=>c.id));
+  const fallback=columns[0].id;
+
+  const persons=(d.persons||[]).map(p=>({
+    id:p.id,
+    name:p.name,
+    pin:p.pin,
+    admin:!!p.admin,
+    perms:p.perms?{...DEFAULT_PERMS,...p.perms}:(isOld?{...ALL_PERMS}:{...DEFAULT_PERMS}),
+    welcomed:p.welcomed===undefined?true:!!p.welcomed,
+    gender:(p.gender==='hombre'||p.gender==='mujer')?p.gender:null,
+    termsVersion:p.termsVersion||null,
+    termsDate:p.termsDate||null
+  }));
+  if(persons.length&&!persons.some(p=>p.admin)) persons[0].admin=true;
+
+  const cleanAtts=list=>Array.isArray(list)?list.filter(a=>a&&a.id&&a.kind).map(a=>({...a})):[];
+  const toTask=(t,status)=>{
+    const {priority,...rest}=t;
+    let colId=rest.columnId||(priority?'c'+priority:fallback);
+    if(!colIds.has(colId)) colId=fallback;
+    const habit=rest.kind==='habito';
+    const hasDate=!!rest.deadline;
+    const timed=!habit&&hasDate&&rest.dueMode==='time'&&!!rest.time;
+    return {
+      ...rest,
+      deadline:habit?(rest.deadline||todayISO()):(rest.deadline||''),
+      columnId:colId,
+      status:habit?'pending':status,
+      kind:habit?'habito':'tarea',
+      dueMode:habit?'habit':(timed?'time':'date'),
+      time:timed?rest.time:'',
+      locked:!!rest.locked,
+      paused:!!rest.paused,
+      auto:Array.isArray(rest.auto)?rest.auto:[],
+      log:Array.isArray(rest.log)?rest.log.filter(x=>typeof x==='string'):[],
+      attachments:cleanAtts(rest.attachments),
+      micro:Array.isArray(rest.micro)
+        ? rest.micro.map(m=>({id:m.id||uid(),text:String(m.text||''),done:!!m.done,doneOn:m.doneOn||null,attachments:cleanAtts(m.attachments)}))
+        : []
+    };
+  };
+  const tasks=[
+    ...(d.tasks||[]).map(t=>toTask(t,t.status==='done'?'done':'pending')),
+    ...(d.done||[]).map(t=>toTask(t,'done'))
+  ];
+  assignOrder(tasks);
+  const settings={support:String((d.settings&&d.settings.support)||'')};
+  return {persons,columns,tasks,settings,contentVersion:Number(d.contentVersion)||0};
+}
+function loadState(){
+  for(const k of KEYS){
+    try{
+      const raw=localStorage.getItem(k);
+      if(!raw) continue;
+      const s=JSON.parse(raw);
+      if(!s||!Array.isArray(s.persons)) continue;
+      const data=normalizeData(s);
+      if(k!==KEYS[0]){
+        try{ localStorage.setItem(KEYS[0],JSON.stringify(data)); }catch(e){}
+      }
+      return data;
+    }catch(e){}
+  }
+  if(typeof SEED!=='undefined'&&SEED){
+    seedFresh=true;
+    return normalizeData(SEED);
+  }
+  return {persons:[],columns:defaultColumns(),tasks:[],settings:{support:''}};
+}
+function saveState(){
+  try{ localStorage.setItem(KEYS[0],JSON.stringify(state)); return true; }
+  catch(e){ alert('No se pudo guardar en este dispositivo. Revisa el almacenamiento del navegador.'); return false; }
+}
+
+/* ---------- Utilidades ---------- */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function isoOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function addDays(iso,n){ const [y,m,d]=iso.split('-').map(Number); return isoOf(new Date(y,m-1,d+n)); }
+function fmtDate(iso){ const [y,m,d]=iso.split('-'); return d+'/'+m+'/'+y; }
+function fmtDateTime(ts){ const d=new Date(ts); return fmtDate(isoOf(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function hashPin(id,pin){
+  let h=2166136261; const s=id+':'+pin;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return (h>>>0).toString(36);
+}
+function personById(id){ return state.persons.find(p=>p.id===id); }
+function personName(id){ const p=personById(id); return p?p.name:'Persona eliminada'; }
+function checkName(name,exceptId){
+  if(!name) throw new Error('Escribe el nombre.');
+  if(state.persons.some(x=>x.id!==exceptId&&x.name.toLowerCase()===name.toLowerCase())) throw new Error('Ya existe una persona con ese nombre.');
+}
+function namesOf(ids){ return (ids||[]).map(personName).join(', ') || '—'; }
+function findTask(id){ return state.tasks.find(t=>t.id===id); }
+function colById(id){ return state.columns.find(c=>c.id===id); }
+function firstColId(){ return state.columns[0]?state.columns[0].id:null; }
+function me(){ return currentId?personById(currentId):null; }
+/* Administrar solo funciona en modo administrador: cuenta de administrador + enlace que termina en #admin */
+function isAdmin(){ const p=me(); return !!(p&&p.admin&&devMode()); }
+/* Permisos que modifican contenido: solo en modo administrador (#admin).
+   Finalizar, reabrir y marcar pasos sí funcionan en el enlace normal. */
+const MOD_PERMS=['crear','editar','transferir','respaldo'];
+function can(k){
+  const p=me();
+  if(!p) return false;
+  if(MOD_PERMS.includes(k)&&!devMode()) return false;
+  return !!(isAdmin()||(p.perms&&p.perms[k]));
+}
+function notAllowed(){
+  const p=me();
+  if(p&&p.admin&&!devMode()){ alert('Para hacer cambios, abre la app con el enlace que termina en #admin.'); return; }
+  alert('No tienes permiso para esta acción. Pide al administrador que te lo asigne.');
+}
+function isAssignee(t){ return (t.assignees||[]).includes(currentId); }
+
+/* Permisos sobre una tarea. El bloqueo impide editar, mover y adjuntar; no impide finalizar ni marcar pasos. */
+function canEdit(t){ return isAdmin()||(can('editar')&&!t.locked); }
+function canMove(t){ return isAdmin()||(can('transferir')&&!t.locked); }
+/* Marcar pasos o hábitos: administradores, quien tiene permiso de finalizar, o las personas asignadas */
+/* Todas las personas que ingresan tienen acceso a toda la información y pueden marcar pasos y hábitos */
+/* Sección avanzada: solo para hombres. El administrador siempre ve todo. */
+function canSeeColumn(c){
+  const p=me();
+  if(!c||!p) return false;
+  if(p.admin) return true;
+  return !c.advanced||p.gender!=='mujer';
+}
+function visibleColumns(){ return state.columns.filter(canSeeColumn); }
+function canCheck(t){ return !!me()&&!t.paused; }
+function blockedMsg(){ alert('Esta tarea está bloqueada por el administrador. Puedes verla, finalizarla y marcar sus pasos, pero no modificarla.'); }
+
+/* ---------- Hábitos diarios ---------- */
+function isHabit(t){ return t.kind==='habito'; }
+/* Un paso de hábito cuenta solo si se marcó hoy; así se reinicia cada día */
+function microDone(t,m){ return isHabit(t)?m.doneOn===todayISO():!!m.done; }
+function habitDoneToday(t){
+  if(!isHabit(t)) return false;
+  const micros=t.micro||[];
+  if(micros.length) return micros.every(m=>m.doneOn===todayISO());
+  return (t.log||[]).includes(todayISO());
+}
+/* Guarda en el historial los días en que el hábito quedó completo */
+function syncHabit(t){
+  if(!isHabit(t)) return;
+  const today=todayISO();
+  const log=new Set(t.log||[]);
+  if(habitDoneToday(t)) log.add(today); else log.delete(today);
+  t.log=[...log].sort();
+}
+/* Días cumplidos en la semana actual (de lunes a hoy) */
+function weekCount(t){
+  const day=(new Date().getDay()+6)%7;
+  let n=0;
+  for(let i=0;i<=day;i++){ if((t.log||[]).includes(addDays(todayISO(),-i))) n++; }
+  return n;
+}
+/* Calificación de automatismo (1 a 5) que la persona se pone a sí misma */
+function autoLabel(t){
+  const la=(t.auto||[]).slice(-1)[0];
+  return la?`Automatismo último: ${la.v} de 5 (${fmtDate(la.d)}).`:'Automatismo: todavía sin calificar.';
+}
+function setAuto(id,n){
+  const t=findTask(id);
+  if(!t||!canCheck(t)||!(n>=1&&n<=5)) return;
+  t.auto=(t.auto||[]).concat({d:todayISO(),v:n}).slice(-30);
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  refreshDetail();
+  renderAll();
+}
+/* Racha: días seguidos completados. Si hoy aún no se completó, la racha sigue viva desde ayer. */
+function streakOf(t){
+  const log=new Set(t.log||[]);
+  let d=todayISO();
+  if(!log.has(d)) d=addDays(d,-1);
+  let n=0;
+  while(log.has(d)){ n++; d=addDays(d,-1); }
+  return n;
+}
+
+/* ---------- Fechas y urgencia ---------- */
+function dueDate(t){
+  const [y,m,d]=t.deadline.split('-').map(Number);
+  if(t.dueMode==='time'&&t.time){
+    const [hh,mm]=t.time.split(':').map(Number);
+    return new Date(y,m-1,d,hh,mm,0,0);
+  }
+  return new Date(y,m-1,d,23,59,59,999);
+}
+/* Clave para ordenar: las tareas sin fecha van al final */
+function dueKey(t){ return t.deadline?dueDate(t).getTime():Number.MAX_SAFE_INTEGER; }
+function fmtWhen(t){
+  if(isHabit(t)) return 'Todos los días';
+  if(!t.deadline) return 'Sin fecha límite';
+  return fmtDate(t.deadline)+(t.dueMode==='time'&&t.time?' '+t.time:'');
+}
+function urgency(t){
+  if(isHabit(t)||!t.deadline) return 'ok';
+  const now=new Date();
+  const today=todayISO();
+  if(t.dueMode==='time'&&t.time){
+    const due=dueDate(t);
+    if(due<now) return 'late';
+    if(due-now<=60*60*1000) return 'soon';
+  }else if(t.deadline<today){
+    return 'late';
+  }
+  if(t.deadline===today) return 'today';
+  if(t.deadline===addDays(today,1)) return 'tomorrow';
+  return 'ok';
+}
+function microProgress(t){
+  const m=t.micro||[];
+  return {done:m.filter(x=>microDone(t,x)).length,total:m.length};
+}
+function tasksIn(colId){
+  /* Orden manual: pendientes según "order" (▲ ▼ en modo administrador); finalizadas al final */
+  return state.tasks.filter(t=>t.columnId===colId).sort((a,b)=>{
+    const da=a.status==='done', db=b.status==='done';
+    if(da!==db) return da?1:-1;
+    if(da) return (b.completedAt||0)-(a.completedAt||0);
+    return (a.order||0)-(b.order||0);
+  });
+}
+function tasksInOld(colId){
+  return state.tasks.filter(t=>t.columnId===colId).sort((a,b)=>{
+    const da=a.status==='done', db=b.status==='done';
+    if(da!==db) return da?1:-1;
+    if(da) return (b.completedAt||0)-(a.completedAt||0);
+    const ha=isHabit(a), hb=isHabit(b);
+    if(ha!==hb) return ha?1:-1;
+    if(ha) return a.title.localeCompare(b.title);
+    return dueKey(a)-dueKey(b);
+  });
+}
+
+/* ---------- Adjuntos: archivos en IndexedDB, metadatos en la tarea ---------- */
+let dbPromise=null;
+function getDB(){
+  if(!dbPromise){
+    dbPromise=new Promise((res,rej)=>{
+      const r=indexedDB.open('gestionTareas_adjuntos',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('blobs');
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    });
+  }
+  return dbPromise;
+}
+function idbRun(mode,fn){
+  return getDB().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction('blobs',mode);
+    const req=fn(tx.objectStore('blobs'));
+    tx.oncomplete=()=>res(req?req.result:undefined);
+    tx.onerror=()=>rej(tx.error);
+    tx.onabort=()=>rej(tx.error);
+  }));
+}
+function idbPut(id,blob){ return idbRun('readwrite',st=>st.put(blob,id)); }
+function idbGet(id){ return idbRun('readonly',st=>st.get(id)).catch(()=>undefined); }
+function idbDel(id){ return idbRun('readwrite',st=>st.delete(id)); }
+function idbKeys(){ return idbRun('readonly',st=>st.getAllKeys()); }
+
+function isBlobKind(k){ return k==='video'||k==='pdf'||k==='word'; }
+function fileKind(name,mime){
+  const n=name.toLowerCase();
+  mime=mime||'';
+  if(mime.startsWith('video/')||/\.(mp4|mov|webm|m4v|3gp|mkv)$/.test(n)) return 'video';
+  if(mime==='application/pdf'||n.endsWith('.pdf')) return 'pdf';
+  if(/\.(doc|docx)$/.test(n)||mime==='application/msword'||mime.includes('wordprocessingml')) return 'word';
+  return null;
+}
+async function saveFile(file){
+  const kind=fileKind(file.name,file.type);
+  if(!kind) throw new Error('Solo se aceptan videos, PDF o Word (.doc, .docx).');
+  if(file.size>MAX_FILE) throw new Error('El archivo supera 50 MB. Para archivos grandes, súbelo a Google Drive o YouTube y pega el enlace.');
+  const id=uid();
+  try{ await idbPut(id,file); }
+  catch(e){ throw new Error('Este navegador no permite guardar archivos. Prueba con Chrome o Safari actualizado.'); }
+  return {id,kind,name:file.name,size:file.size,added:Date.now()};
+}
+/* Extrae el identificador de un video de YouTube (watch, youtu.be, shorts, embed, live) */
+function youtubeId(url){
+  let u;
+  try{ u=new URL(url); }catch(e){ return null; }
+  const host=u.hostname.replace(/^www\.|^m\./,'');
+  let id=null;
+  if(host==='youtu.be'){
+    id=u.pathname.slice(1).split('/')[0];
+  }else if(host==='youtube.com'||host==='youtube-nocookie.com'){
+    if(u.pathname==='/watch') id=u.searchParams.get('v');
+    else{
+      const m=u.pathname.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/);
+      if(m) id=m[2];
+    }
+  }else{
+    return null;
+  }
+  return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+}
+function addLink(){
+  let url=prompt('Pega el enlace (de YouTube, Google Drive u otro):','');
+  if(url===null) return null;
+  url=url.trim();
+  if(!url) return null;
+  if(!/^https?:\/\//i.test(url)) url='https://'+url;
+  let u;
+  try{ u=new URL(url); }
+  catch(e){ alert('El enlace no es válido. Revísalo e inténtalo de nuevo.'); return null; }
+  const ytId=youtubeId(url);
+  const defaultName=ytId?'Video de YouTube':u.hostname;
+  const label=prompt('Nombre para este enlace (opcional):',defaultName);
+  const name=(label&&label.trim())||defaultName;
+  if(ytId){
+    return {id:uid(),kind:'youtube',name,url:'https://www.youtube.com/watch?v='+ytId,videoId:ytId,added:Date.now()};
+  }
+  return {id:uid(),kind:'link',name,url:u.href,added:Date.now()};
+}
+function allReferencedAtts(){
+  const out=[];
+  state.tasks.forEach(t=>{
+    (t.attachments||[]).forEach(a=>out.push(a));
+    (t.micro||[]).forEach(m=>(m.attachments||[]).forEach(a=>out.push(a)));
+  });
+  return out;
+}
+function findAtt(id){
+  const pool=[...draftAtt, ...draftMicro.flatMap(m=>m.attachments||[]), ...allReferencedAtts()];
+  return pool.find(a=>a.id===id)||null;
+}
+function attsHTML(atts,removable){
+  if(!atts||!atts.length) return '';
+  return `<div class="att-list">${atts.map(a=>`
+    <div class="att-item">
+      <button type="button" class="att-open" data-att-open="${a.id}" title="Abrir">
+        <span class="att-ico">${ATT_ICON[a.kind]||'📎'}</span> ${esc(a.name)}
+      </button>
+      ${isBlobKind(a.kind)?`<button type="button" class="btn btn-ghost btn-xs" data-att-dl="${a.id}">Descargar</button>`:''}
+      ${removable?`<button type="button" class="att-del" data-att-del="${a.id}" aria-label="Quitar">✕</button>`:''}
+    </div>`).join('')}</div>`;
+}
+function openAttById(id){
+  const a=findAtt(id);
+  if(a) openAtt(a);
+}
+function downloadAttById(id){
+  const a=findAtt(id);
+  if(a&&isBlobKind(a.kind)) downloadAtt(a);
+}
+async function openAtt(a){
+  if(a.kind==='youtube'){ openYouTube(a.videoId,a.name,a.url); return; }
+  if(a.kind==='link'){ window.open(a.url,'_blank','noopener'); return; }
+  const blob=await idbGet(a.id);
+  if(!blob){
+    alert('Este archivo no está guardado en este dispositivo. Si lo recibiste en un respaldo, impórtalo de nuevo.');
+    return;
+  }
+  if(a.kind==='video'){ openMedia(blob,a.name); return; }
+  if(a.kind==='pdf'){
+    const url=URL.createObjectURL(blob);
+    window.open(url,'_blank');
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    return;
+  }
+  downloadBlob(blob,a.name);
+}
+async function downloadAtt(a){
+  const blob=await idbGet(a.id);
+  if(!blob){ alert('Este archivo no está guardado en este dispositivo.'); return; }
+  downloadBlob(blob,a.name);
+}
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function openMedia(blob,name){
+  const v=$('mediaPlayer');
+  if(v.dataset.url) URL.revokeObjectURL(v.dataset.url);
+  const url=URL.createObjectURL(blob);
+  v.dataset.url=url;
+  v.hidden=false;
+  v.src=url;
+  $('ytFrame').hidden=true;
+  $('ytFrame').src='about:blank';
+  $('ytOpen').hidden=true;
+  $('ytNote').hidden=true;
+  $('mediaName').textContent=name;
+  $('ovMedia').classList.add('open');
+  v.play().catch(()=>{});
+}
+/* YouTube no reproduce videos incrustados desde un archivo local: en ese caso se abre en YouTube */
+function openYouTube(videoId,name,url){
+  if(location.protocol==='file:'){
+    window.open(url,'_blank','noopener');
+    if(!sessionStorage.getItem('ytFileAviso')){
+      sessionStorage.setItem('ytFileAviso','1');
+      alert('Esta app está abierta como archivo guardado en el dispositivo, y YouTube no permite reproducir sus videos dentro de ella. El video se abrió en YouTube.\n\nPara verlos dentro de la app, publica el archivo en una dirección https (por ejemplo, GitHub Pages o Netlify).');
+    }
+    return;
+  }
+  const v=$('mediaPlayer');
+  if(v.dataset.url){ URL.revokeObjectURL(v.dataset.url); delete v.dataset.url; }
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+  v.hidden=true;
+  const f=$('ytFrame');
+  f.src='https://www.youtube-nocookie.com/embed/'+videoId+'?rel=0&playsinline=1';
+  f.hidden=false;
+  $('ytOpen').href=url;
+  $('ytOpen').hidden=false;
+  const note=$('ytNote');
+  note.hidden=false;
+  note.textContent=navigator.onLine
+    ? 'Si el video no aparece aquí, usa "Abrir en YouTube".'
+    : 'Sin conexión: los videos de YouTube necesitan internet. Vuelve a abrirlo cuando tengas conexión.';
+  $('mediaName').textContent=name;
+  $('ovMedia').classList.add('open');
+}
+function closeMedia(){
+  const v=$('mediaPlayer');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+  $('ytFrame').src='about:blank';
+  $('ovMedia').classList.remove('open');
+}
+/* Elimina de IndexedDB los archivos que ya no pertenecen a ninguna tarea */
+async function purgeOrphans(){
+  try{
+    const refs=new Set(allReferencedAtts().map(a=>a.id));
+    const keys=await idbKeys();
+    for(const k of keys){ if(!refs.has(k)) await idbDel(k); }
+  }catch(e){}
+}
+
+/* ---------- Sesión ---------- */
+function restoreSession(){
+  try{
+    const id=sessionStorage.getItem(SESSION_KEY);
+    if(id&&personById(id)) currentId=id;
+  }catch(e){}
+}
+function startSession(id){
+  currentId=id;
+  try{ sessionStorage.setItem(SESSION_KEY,id); }catch(e){}
+}
+function endSession(){
+  currentId=null;
+  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+  alertedKeys=new Set();
+  clearInterval(checkTimer);
+  closeOverlays();
+  showLogin();
+}
+
+/* ---------- Inicio de sesión ---------- */
+function showLogin(){
+  $('app').hidden=true;
+  $('screenLogin').hidden=false;
+  selectedPersonId=null;
+  showLoginView(state.persons.length===0?'new':'pick');
+}
+function showLoginView(v){
+  $('viewPick').hidden=v!=='pick';
+  $('viewPin').hidden=v!=='pin';
+  $('viewNew').hidden=v!=='new';
+  if(v==='pick') renderPersonButtons();
+  if(v==='new') $('nName').focus();
+  if(v==='pin'){
+    $('pinInput').value='';
+    $('pinErr').textContent='';
+    $('pinInput').focus();
+  }
+}
+function renderPersonButtons(){
+  $('personButtons').innerHTML=state.persons.map(p=>
+    `<button class="btn btn-ghost person-btn" data-pid="${p.id}">${esc(p.name)}</button>`).join('');
+}
+$('personButtons').onclick=e=>{
+  const b=e.target.closest('[data-pid]'); if(!b) return;
+  selectedPersonId=b.dataset.pid;
+  $('pinName').textContent=personName(selectedPersonId);
+  showLoginView('pin');
+};
+$('btnPinBack').onclick=()=>showLoginView('pick');
+$('pinInput').addEventListener('input',()=>{
+  const el=$('pinInput');
+  el.value=el.value.replace(/\D/g,'').slice(0,4);
+  if(el.value.length===4) pinSubmit();
+});
+$('viewPin').onsubmit=e=>{ e.preventDefault(); pinSubmit(); };
+
+function pinSubmit(){
+  const p=personById(selectedPersonId);
+  if(!p){ showLoginView('pick'); return; }
+  const pin=$('pinInput').value;
+  if(!/^\d{4}$/.test(pin)){ $('pinErr').textContent='El PIN debe tener 4 dígitos.'; return; }
+  if(hashPin(p.id,pin)!==p.pin){
+    $('pinErr').textContent='PIN incorrecto.';
+    $('pinInput').value='';
+    return;
+  }
+  unlockAudio();
+  startSession(p.id);
+  afterLogin();
+}
+function createPerson(name,pin,pin2,admin){
+  name=name.trim();
+  checkName(name,null);
+  if(!/^\d{4}$/.test(pin)) throw new Error('El PIN debe tener exactamente 4 dígitos.');
+  if(pin!==pin2) throw new Error('Los PIN no coinciden.');
+  const id=uid();
+  const p={id,name,pin:hashPin(id,pin),admin:!!admin,perms:{...DEFAULT_PERMS},welcomed:false,gender:null,termsVersion:null,termsDate:null};
+  /* Si es la primera cuenta, recibe el contenido inicial: tareas sin responsable y sin autor pasan a esta cuenta */
+  if(state.persons.length===0){
+    state.tasks.forEach(t=>{
+      if(!(t.assignees||[]).length) t.assignees=[id];
+      if(!t.createdBy) t.createdBy=id;
+    });
+  }
+  state.persons.push(p);
+  if(!saveState()){ state.persons.pop(); throw new Error('No se pudo guardar.'); }
+  return p;
+}
+$('viewNew').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    const p=createPerson($('nName').value,$('nPin').value,$('nPin2').value,true);
+    unlockAudio();
+    startSession(p.id);
+    afterLogin();
+  }catch(err){
+    $('nErr').textContent=err.message;
+  }
+};
+$('btnLogout').onclick=endSession;
+
+/* ---------- Entrar a la app ---------- */
+function enterApp(){
+  $('screenLogin').hidden=true;
+  $('app').hidden=false;
+  setView('board');
+  renderAll();
+  alertedKeys=new Set();
+  checkAlerts();
+  clearInterval(checkTimer);
+  checkTimer=setInterval(checkAlerts,60000);
+  purgeOrphans();
+  if(me()&&!me().welcomed) openWelcome();
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&me()){ checkAlerts(); renderAll(); } });
+
+/* ---------- Bienvenida (una vez por persona) ---------- */
+function welcomeParagraph(text){
+  return esc(text).replace('un día a la vez.','<span class="hl">un día a la vez.</span>');
+}
+function openWelcome(){
+  const card=$('welcomeCard');
+  card.style.transition='none';
+  card.style.transform='';
+  card.style.opacity='';
+  $('welcomeBody').innerHTML=welcomeTexts().map(p=>`<p>${welcomeParagraph(p)}</p>`).join('');
+  $('ovWelcome').classList.remove('closing');
+  $('ovWelcome').classList.add('open');
+}
+/* Al cerrar, la tarjeta se desvanece y se encoge hacia el botón "Bienvenida" de la cabecera */
+function closeWelcome(){
+  const ov=$('ovWelcome'), card=$('welcomeCard'), target=$('btnWelcomeOpen');
+  if(!ov.classList.contains('open')||ov.classList.contains('closing')) return;
+  const a=card.getBoundingClientRect();
+  const b=target.getBoundingClientRect();
+  const dx=(b.left+b.width/2)-(a.left+a.width/2);
+  const dy=(b.top+b.height/2)-(a.top+a.height/2);
+  ov.classList.add('closing');
+  card.style.transition='transform .8s cubic-bezier(.55,0,.8,.4), opacity .8s ease';
+  card.style.transform=`translate(${dx}px,${dy}px) scale(.08)`;
+  card.style.opacity='0';
+  setTimeout(()=>{
+    ov.classList.remove('open','closing');
+    card.style.transition='none';
+    card.style.transform='';
+    card.style.opacity='';
+  },820);
+}
+$('btnWelcome').onclick=()=>{
+  const p=me();
+  if(p&&!p.welcomed){ p.welcomed=true; saveState(); }
+  closeWelcome();
+};
+$('btnWelcomeOpen').onclick=()=>{
+  closeOverlays();
+  openWelcome();
+};
+
+/* ---------- Apoyo ---------- */
+$('btnSupport').onclick=()=>{
+  closeOverlays();
+  const txt=(state.settings&&state.settings.support||'').trim();
+  $('supportText').textContent=txt||'Todavía no hay contactos de apoyo configurados. El administrador puede agregarlos en Ajustes.';
+  $('ovSupport').classList.add('open');
+};
+
+/* ---------- Vistas y cabecera ---------- */
+function setView(v){
+  if(v==='settings'&&(!isAdmin()||!devMode())){ notAllowed(); return; }
+  currentView=v;
+  $('boardView').hidden=v!=='board';
+  $('phaseView').hidden=v!=='phase';
+  $('todayView').hidden=v!=='today';
+  $('doneView').hidden=v!=='done';
+  $('settingsView').hidden=v!=='settings';
+  closeOverlays();
+  if(v==='settings') renderSettings();
+  if(v==='done') renderDone();
+  if(v==='today') renderToday();
+  if(v==='phase') renderPhase();
+  updateHeader();
+}
+function updateHeader(){
+  const p=me(); if(!p) return;
+  $('whoName').textContent='Sesión: '+p.name+(p.admin?' · administrador':'');
+  $('btnSettings').hidden=!isAdmin();
+  $('btnSettings').textContent=currentView==='settings'?'Volver':'Ajustes';
+  $('btnToday').textContent=currentView==='today'?'Volver':'Hoy';
+  $('btnView').textContent=currentView==='done'?'Volver':'Realizadas ('+state.tasks.filter(t=>t.status==='done').length+')';
+  $('btnExport').hidden=!can('respaldo');
+  $('btnImport').hidden=!can('respaldo');
+  $('btnAdd').hidden=!(currentView==='board'&&can('crear'));
+}
+/* Modo desarrollador: el botón Ajustes solo aparece si el enlace termina en #admin.
+   Es una forma de ocultarlo a la vista de los usuarios, no una medida de seguridad:
+   los permisos de administrador siguen dependiendo de la cuenta. */
+function devMode(){ return location.hash.toLowerCase().includes('admin'); }
+window.addEventListener('hashchange',()=>{
+  if(currentView==='settings'&&!devMode()) setView('board');
+  renderAll();
+});
+$('btnView').onclick=()=>setView(currentView==='done'?'board':'done');
+$('btnSettings').onclick=()=>setView(currentView==='settings'?'board':'settings');
+$('btnToday').onclick=()=>setView(currentView==='today'?'board':'today');
+
+/* ---------- Avisos sonoros y visuales ---------- */
+function unlockAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+  }catch(e){}
+}
+function tone(freq,delay){
+  const t=audioCtx.currentTime+delay;
+  const o=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  o.type='sine';
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.35,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t+0.35);
+}
+function beepAlert(){
+  try{
+    unlockAudio();
+    if(audioCtx){ tone(880,0); tone(1175,0.4); }
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([200,100,200]);
+}
+/* Los hábitos no generan avisos de vencimiento */
+function alertList(){
+  return state.tasks
+    .filter(t=>t.status!=='done'&&!t.paused&&!isHabit(t)&&canSeeColumn(colById(t.columnId))&&ALERT_KINDS.includes(urgency(t)))
+    .sort((a,b)=>dueKey(a)-dueKey(b));
+}
+function alertKey(t){ return t.id+':'+urgency(t); }
+function checkAlerts(){
+  if(!me()) return;
+  const list=alertList();
+  const fresh=list.some(t=>!alertedKeys.has(alertKey(t)));
+  alertedKeys=new Set(list.map(alertKey));
+  if(fresh) beepAlert();
+  renderBoard();
+  renderAlertBanner();
+}
+function renderAlertBanner(){
+  const box=$('alertBanner');
+  const list=alertList();
+  if(!list.length){ box.hidden=true; box.innerHTML=''; return; }
+  const c={late:0,soon:0,today:0,tomorrow:0};
+  list.forEach(t=>c[urgency(t)]++);
+  let head='<div class="alert-head">⚠ Atención';
+  if(c.late) head+=` <span class="pill" style="background:#ef4444">${c.late} vencida(s)</span>`;
+  if(c.soon) head+=` <span class="pill" style="background:#f97316">${c.soon} vence(n) en menos de 1 hora</span>`;
+  if(c.today) head+=` <span class="pill" style="background:#f59e0b">${c.today} vence(n) hoy</span>`;
+  if(c.tomorrow) head+=` <span class="pill" style="background:#1C2836">${c.tomorrow} vence(n) mañana</span>`;
+  head+='</div>';
+  const items=list.slice(0,5).map(t=>
+    `<button class="alert-item" data-task="${t.id}">${esc(t.title)} — ${URG_LABEL[urgency(t)]}</button>`).join('');
+  const more=list.length>5?`<div class="muted small">y ${list.length-5} más…</div>`:'';
+  box.innerHTML=head+items+more;
+  box.hidden=false;
+}
+$('alertBanner').onclick=e=>{
+  const b=e.target.closest('[data-task]'); if(b) openDetail(b.dataset.task);
+};
+
+/* ---------- Tarjetas ---------- */
+function taskCard(t){
+  const done=t.status==='done';
+  const habit=isHabit(t);
+  const u=(done||habit)?'ok':urgency(t);
+  const mp=microProgress(t);
+  const actions=[];
+  if(isAdmin()){
+    actions.push('<button type="button" class="btn btn-ghost btn-sm" data-act="up" aria-label="Subir tarea">▲</button>','<button type="button" class="btn btn-ghost btn-sm" data-act="down" aria-label="Bajar tarea">▼</button>');
+  }
+  if(habit){
+    if(!(t.micro||[]).length&&canCheck(t)){
+      actions.push(`<button type="button" class="btn ${habitDoneToday(t)?'btn-ghost':'btn-green'} btn-sm" data-act="habit">${habitDoneToday(t)?'Deshacer hoy':'Hecho hoy'}</button>`);
+    }
+    if(canMove(t)) actions.push('<button type="button" class="btn btn-ghost btn-sm" data-act="transfer">Transferir</button>');
+  }else if(done){
+    if(can('finalizar')) actions.push('<button type="button" class="btn btn-ghost btn-sm" data-act="reopen">Reabrir</button>');
+  }else{
+    if(can('finalizar')) actions.push('<button type="button" class="btn btn-green btn-sm" data-act="finish">Finalizar</button>');
+    if(canMove(t)) actions.push('<button type="button" class="btn btn-ghost btn-sm" data-act="transfer">Transferir</button>');
+  }
+  let status;
+  if(habit){
+    status=`${habitDoneToday(t)?'<span class="tag" style="background:var(--ok)">Hecho hoy</span>':'<span class="tag" style="background:#1C2836">Pendiente hoy</span>'} · Esta semana: <strong>${weekCount(t)}</strong> día(s)`;
+  }else if(done){
+    status=`<span class="tag" style="background:var(--ok)">Finalizada</span> por ${esc(personName(t.completedBy))} · ${fmtDateTime(t.completedAt)}`;
+  }else{
+    status=t.deadline?`Límite: <strong>${fmtWhen(t)}</strong>${u!=='ok'?` <span class="tag" style="background:${URG_COLOR[u]}">${URG_LABEL[u]}</span>`:''}`:'Sin fecha límite';
+  }
+  const microLine=mp.total?`<br>${habit?'Pasos de hoy':'Microtareas'}: <strong>${mp.done}/${mp.total}</strong>`:'';
+  const pauseTag=t.paused?' <span class="tag" style="background:#1C2836">En pausa</span>':'';
+  const atts=t.attachments||[];
+  const chips=atts.length
+    ? `<div class="chips">${atts.slice(0,4).map(a=>`<button type="button" class="chip" data-att-open="${a.id}">${ATT_ICON[a.kind]||'📎'} ${esc(a.name.length>26?a.name.slice(0,25)+'…':a.name)}</button>`).join('')}${atts.length>4?`<span class="muted small">+${atts.length-4} más en el detalle</span>`:''}</div>`
+    : '';
+  return `<article class="task urg-${u}${done?' is-done':''}${habit?' is-habit'+(habitDoneToday(t)?' habit-ok':''):''}${t.paused?' is-paused':''}" data-task="${t.id}">
+    <div class="task-title">${habit?'<span class="kind-tag">Hábito</span>':''}${esc(t.title)}${pauseTag}</div>
+    <div class="task-meta">${status}${microLine}</div>
+    ${chips}
+    ${actions.length?`<div class="actions">${actions.join('')}</div>`:''}
+  </article>`;
+}
+function renderBoard(){
+  const cols=visibleColumns();
+  $('board').innerHTML=cols.length?cols.map(phaseCardHTML).join(''):'<div class="empty">No hay fases visibles</div>';
+}
+/* Vista Hoy: lo que me toca hoy (o todo, si soy administrador) y mis hábitos */
+function renderToday(){
+  const today=todayISO();
+  const mine=t=>true;
+  const tareas=state.tasks
+    .filter(t=>!isHabit(t)&&t.status!=='done'&&!!t.deadline&&t.deadline<=today&&mine(t)&&canSeeColumn(colById(t.columnId))&&!t.paused)
+    .sort((a,b)=>dueKey(a)-dueKey(b));
+  const habitos=state.tasks.filter(t=>isHabit(t)&&mine(t)&&canSeeColumn(colById(t.columnId))&&!t.paused);
+  const html=[...tareas,...habitos].map(taskCard).join('');
+  $('todayTitle').textContent='Hoy · '+fmtDate(today);
+  $('todayList').innerHTML=html||'<div class="empty">Hoy no tienes nada pendiente. ¡Buen trabajo!</div>';
+}
+function renderDone(){
+  const list=state.tasks.filter(t=>t.status==='done'&&canSeeColumn(colById(t.columnId))).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
+  $('doneList').innerHTML=list.length
+    ? list.map(t=>{
+        const col=colById(t.columnId);
+        return `<div class="done-item" data-task="${t.id}">
+          <div class="task-title">${esc(t.title)}</div>
+          <div class="task-meta">
+            ${col?esc(col.name)+'<br>':''}
+            Finalizada por <strong>${esc(personName(t.completedBy))}</strong> · ${fmtDateTime(t.completedAt)}
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">Aún no hay tareas realizadas</div>';
+}
+function renderAll(){
+  renderBoard();
+  renderDone();
+  renderAlertBanner();
+  renderToday();
+  if(currentView==='phase') renderPhase();
+  updateHeader();
+}
+
+/* Clics en tarjetas (tablero y vista Hoy) */
+function onCardClick(e){
+  if(e.target.closest('[data-drag]')) return;
+  const att=e.target.closest('[data-att-open]');
+  if(att){ openAttById(att.dataset.attOpen); return; }
+  const card=e.target.closest('[data-task]'); if(!card) return;
+  const id=card.dataset.task;
+  const act=e.target.closest('[data-act]');
+  if(act){
+    const a=act.dataset.act;
+    if(a==='finish') finishTask(id);
+    else if(a==='reopen') reopenTask(id);
+    else if(a==='transfer') openTransfer(id);
+    else if(a==='habit') toggleHabitManual(id);
+    else if(a==='up') moveTask(id,-1);
+    else if(a==='down') moveTask(id,1);
+    return;
+  }
+  openDetail(id);
+}
+$('board').onclick=e=>{ const p=e.target.closest('[data-phase]'); if(p) openPhase(p.dataset.phase); };
+$('todayList').onclick=onCardClick;
+$('doneView').onclick=e=>{
+  const d=e.target.closest('[data-task]'); if(d) openDetail(d.dataset.task);
+};
+
+/* ---------- Arrastrar tareas entre columnas ---------- */
+$('board').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-drag]');
+  if(!h) return;
+  if(e.pointerType==='mouse'&&e.button!==0) return;
+  const card=h.closest('[data-task]'); if(!card) return;
+  const t=findTask(card.dataset.task);
+  if(!t||!canMove(t)) return;
+  e.preventDefault();
+  const r=card.getBoundingClientRect();
+  const ghost=card.cloneNode(true);
+  ghost.classList.add('ghost');
+  ghost.style.width=r.width+'px';
+  document.body.appendChild(ghost);
+  drag={id:card.dataset.task,pid:e.pointerId,ghost,card,offX:e.clientX-r.left,offY:e.clientY-r.top};
+  card.classList.add('dragging');
+  placeGhost(e.clientX,e.clientY);
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid) return;
+  placeGhost(e.clientX,e.clientY);
+  const col=dropColumnAt(e.clientX,e.clientY);
+  document.querySelectorAll('.column').forEach(c=>c.classList.toggle('drop-target',c===col));
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pid) return;
+  endDrag(e.clientX,e.clientY,true);
+});
+document.addEventListener('pointercancel',e=>{
+  if(!drag||e.pointerId!==drag.pid) return;
+  endDrag(0,0,false);
+});
+function placeGhost(x,y){
+  drag.ghost.style.left=(x-drag.offX)+'px';
+  drag.ghost.style.top=(y-drag.offY)+'px';
+}
+function dropColumnAt(x,y){
+  const el=document.elementFromPoint(x,y);
+  return el?el.closest('[data-col]'):null;
+}
+function endDrag(x,y,apply){
+  const d=drag;
+  drag=null;
+  d.ghost.remove();
+  d.card.classList.remove('dragging');
+  document.querySelectorAll('.column').forEach(c=>c.classList.remove('drop-target'));
+  if(apply){
+    const col=dropColumnAt(x,y);
+    const t=findTask(d.id);
+    if(col&&t&&canMove(t)&&col.dataset.col!==t.columnId&&colById(col.dataset.col)){
+      t.columnId=col.dataset.col;
+      t.updatedAt=Date.now();
+      saveState();
+    }
+  }
+  renderAll();
+}
+
+/* ---------- Overlays ---------- */
+/* La bienvenida y el reproductor tienen su propio cierre */
+function closeOverlays(){
+  document.querySelectorAll('.overlay.open:not(#ovWelcome):not(#ovMedia):not(.gate)').forEach(o=>o.classList.remove('open'));
+}
+$('btnMediaClose').onclick=closeMedia;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeOverlays);
+document.querySelectorAll('.overlay:not(#ovWelcome):not(#ovMedia):not(.gate)').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) closeOverlays(); }));
+$('ovMedia').addEventListener('click',e=>{ if(e.target===$('ovMedia')) closeMedia(); });
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if($('ovMedia').classList.contains('open')) closeMedia(); else closeOverlays();
+});
+
+/* ---------- Crear / editar tarea o hábito ---------- */
+$('btnAdd').onclick=()=>openForm(null);
+
+function renderAssigneeChecks(selected){
+  $('fAssignees').innerHTML=state.persons.map(p=>
+    `<label class="check"><input type="checkbox" value="${p.id}"${selected.includes(p.id)?' checked':''}> ${esc(p.name)}</label>`).join('');
+}
+function renderDraftAtts(){
+  $('fAttList').innerHTML=attsHTML(draftAtt,true);
+  renderDraftMicro();
+}
+function renderDraftMicro(){
+  syncDraftMicroText();
+  $('fMicroList').innerHTML=draftMicro.map((m,i)=>`
+    <div class="micro-row">
+      <input class="micro-edit" data-micro-text="${m.id}" value="${esc(m.text)}" maxlength="120" aria-label="Paso ${i+1}">
+      <div class="micro-tools">
+        <button type="button" class="btn btn-ghost btn-xs" data-micro-up="${m.id}" aria-label="Subir paso"${i===0?' disabled':''}>▲</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-micro-down="${m.id}" aria-label="Bajar paso"${i===draftMicro.length-1?' disabled':''}>▼</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-micro-file="${m.id}">Adjuntar</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-micro-link="${m.id}">Enlace</button>
+        <button type="button" class="micro-del" data-micro-del="${m.id}" aria-label="Quitar paso">✕</button>
+      </div>
+      ${attsHTML(m.attachments,true)}
+    </div>`).join('');
+}
+function addDraftMicro(){
+  const input=$('fMicroInput');
+  const text=input.value.trim().slice(0,120);
+  if(!text) return;
+  draftMicro.push({id:uid(),text,done:false,doneOn:null,attachments:[]});
+  input.value='';
+  renderDraftMicro();
+  input.focus();
+}
+$('btnMicroAdd').onclick=addDraftMicro;
+$('fMicroInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); addDraftMicro(); }
+});
+$('fMode').onchange=()=>{ $('fTimeWrap').hidden=$('fMode').value!=='time'; };
+function syncKindFields(){
+  const habit=$('fKind').value==='habito';
+  $('fDateWrap').hidden=habit;
+}
+$('fKind').onchange=syncKindFields;
+
+$('fFile').onchange=async e=>{
+  const f=e.target.files[0];
+  e.target.value='';
+  if(!f||!attachTarget) return;
+  try{
+    const att=await saveFile(f);
+    if(attachTarget.micro){
+      const m=draftMicro.find(x=>x.id===attachTarget.micro);
+      if(m) m.attachments=(m.attachments||[]).concat(att);
+    }else{
+      draftAtt=draftAtt.concat(att);
+    }
+    renderDraftAtts();
+  }catch(err){
+    alert(err.message);
+  }
+  attachTarget=null;
+};
+
+$('formTask').addEventListener('click',e=>{
+  const t=e.target;
+  let b;
+  if(b=t.closest('[data-task-file]')){ attachTarget={micro:null}; $('fFile').click(); return; }
+  if(b=t.closest('[data-task-link]')){
+    const a=addLink();
+    if(a){ draftAtt=draftAtt.concat(a); renderDraftAtts(); }
+    return;
+  }
+  if(b=t.closest('[data-micro-file]')){ attachTarget={micro:b.dataset.microFile}; $('fFile').click(); return; }
+  if(b=t.closest('[data-micro-link]')){
+    const a=addLink();
+    const m=draftMicro.find(x=>x.id===b.dataset.microLink);
+    if(a&&m){ m.attachments=(m.attachments||[]).concat(a); renderDraftAtts(); }
+    return;
+  }
+  if(b=t.closest('[data-micro-del]')){
+    draftMicro=draftMicro.filter(m=>m.id!==b.dataset.microDel);
+    renderDraftMicro();
+    return;
+  }
+  if(b=t.closest('[data-att-del]')){
+    const id=b.dataset.attDel;
+    draftAtt=draftAtt.filter(a=>a.id!==id);
+    draftMicro.forEach(m=>{ m.attachments=(m.attachments||[]).filter(a=>a.id!==id); });
+    renderDraftAtts();
+    return;
+  }
+  if(b=t.closest('[data-att-open]')){ openAttById(b.dataset.attOpen); return; }
+  if(b=t.closest('[data-att-dl]')){ downloadAttById(b.dataset.attDl); return; }
+});
+
+function openForm(id){
+  const t=id?findTask(id):null;
+  if(t){
+    if(!canEdit(t)){ if(t.locked) blockedMsg(); else notAllowed(); return; }
+  }else if(!can('crear')){ notAllowed(); return; }
+  closeOverlays();
+  editingId=t?t.id:null;
+  draftAtt=t?(t.attachments||[]).map(a=>({...a})):[];
+  draftMicro=t?(t.micro||[]).map(m=>({...m,attachments:(m.attachments||[]).map(a=>({...a}))})):[];
+  attachTarget=null;
+  $('formTitle').textContent=t?'Editar tarea':'Nueva tarea';
+  $('fTitle').value=t?t.title:'';
+  $('fKind').value=t&&isHabit(t)?'habito':'tarea';
+  $('fDetails').value=t?(t.details||''):'';
+  $('fMicroInput').value='';
+  renderDraftAtts();
+  $('fColumn').innerHTML=state.columns.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const defaultCol=currentPhase&&colById(currentPhase)?currentPhase:firstColId();
+  $('fColumn').value=t?t.columnId:defaultCol;
+  $('fMode').value=t&&!isHabit(t)?t.dueMode:'date';
+  $('fDate').value=t?(t.deadline||''):'';
+  $('fTime').value=t&&t.time?t.time:'09:00';
+  $('fTimeWrap').hidden=$('fMode').value!=='time';
+  syncKindFields();
+  $('fLocked').checked=t?!!t.locked:false;
+  $('fLockWrap').hidden=!isAdmin();
+  $('fPaused').checked=t?!!t.paused:false;
+  $('fPauseWrap').hidden=!isAdmin();
+  $('btnFormDelete').hidden=!(t&&isAdmin());
+  $('fErr').textContent='';
+  $('ovForm').classList.add('open');
+  $('fTitle').focus();
+}
+$('formTask').onsubmit=e=>{
+  e.preventDefault();
+  syncDraftMicroText();
+  const title=$('fTitle').value.trim();
+  const details=$('fDetails').value.trim();
+  const columnId=$('fColumn').value;
+  const kind=$('fKind').value==='habito'?'habito':'tarea';
+  const habit=kind==='habito';
+  const deadline=habit?todayISO():$('fDate').value;
+  const dueMode=habit?'habit':(deadline&&$('fMode').value==='time'?'time':'date');
+  const time=dueMode==='time'?$('fTime').value:'';
+  const attachments=draftAtt.map(a=>({...a}));
+  const micro=draftMicro
+    .map(m=>({id:m.id,text:m.text.trim(),done:!!m.done,doneOn:m.doneOn||null,attachments:(m.attachments||[]).map(a=>({...a}))}))
+    .filter(m=>m.text);
+  const existing=editingId?findTask(editingId):null;
+  const locked=isAdmin()?$('fLocked').checked:!!(existing&&existing.locked);
+  const paused=isAdmin()?$('fPaused').checked:!!(existing&&existing.paused);
+  if(!title){ $('fErr').textContent='Escribe el nombre.'; return; }
+  if(!colById(columnId)){ $('fErr').textContent='Elige una fase.'; return; }
+  if(!habit&&!deadline&&$('fMode').value==='time'){ $('fErr').textContent='Para elegir una hora, primero pon la fecha.'; return; }
+  if(dueMode==='time'&&!time){ $('fErr').textContent='Elige la hora.'; return; }
+  if(existing){
+    Object.assign(existing,{title,details,kind,deadline,columnId,dueMode,time,micro,attachments,locked,paused,updatedAt:Date.now()});
+    syncHabit(existing);
+  }else{
+    const nuevo={id:uid(),title,details,kind,assignees:[],deadline,columnId,dueMode,time,micro,attachments,locked,paused,
+      log:[],auto:[],order:nextOrder(columnId),status:'pending',createdBy:currentId,createdAt:Date.now(),updatedAt:Date.now()};
+    state.tasks.push(nuevo);
+    syncHabit(nuevo);
+  }
+  if(!saveState()) return;
+  closeOverlays();
+  renderAll();
+  checkAlerts();
+};
+
+/* ---------- Detalle ---------- */
+function detailHTML(t){
+  const done=t.status==='done';
+  const habit=isHabit(t);
+  const u=(done||habit)?'ok':urgency(t);
+  const col=colById(t.columnId);
+  const mp=microProgress(t);
+  const canCk=canCheck(t)&&!(done);
+  const taskAtts=(t.attachments||[]).length
+    ? `<div class="det-label">Archivos y enlaces</div>${attsHTML(t.attachments,false)}`
+    : '';
+  const micro=(t.micro||[]).length
+    ? `<div class="det-label">${habit?'Pasos de hoy':'Microtareas'} · ${mp.done} de ${mp.total}</div>
+       <div class="micro-detail">
+         ${t.micro.map(m=>`<div class="micro-block">
+           <label class="micro-check">
+             <input type="checkbox" data-micro-toggle="${m.id}" ${microDone(t,m)?'checked':''} ${canCk?'':'disabled'}>
+             <span class="${microDone(t,m)?'micro-done':''}">${esc(m.text)}</span>
+           </label>
+           ${attsHTML(m.attachments,false)}
+         </div>`).join('')}
+       </div>
+       ${done?'<div class="muted small" style="margin-top:6px">Reabre la tarea para cambiar los pasos.</div>':''}`
+    : '';
+  const habitBox=habit
+    ? `<div class="habit-box">
+         <strong>🔁 Hábito diario</strong><br>
+         Hoy: ${habitDoneToday(t)?'<span class="tag" style="background:var(--ok)">✓ Hecho</span>':'<span class="tag" style="background:#1C2836">Pendiente</span>'}<br>
+         Esta semana: <strong>${weekCount(t)}</strong> día(s) cumplido(s).<br>
+         ${autoLabel(t)}
+         ${canCk?`<div class="add-row" style="margin-top:8px">${[1,2,3,4,5].map(n=>`<button type="button" class="btn btn-ghost btn-xs" data-auto="${n}">${n}</button>`).join('')}</div><div class="muted small" style="margin-top:6px">Califica del 1 al 5 qué tan automático se siente este hábito.</div>`:''}
+       </div>`
+    : '';
+  const lockNote=(t.locked&&!isAdmin())
+    ? `<div class="lock-note">Esta tarea está bloqueada por el administrador. Puedes verla, finalizarla y marcar sus pasos, pero no modificarla.</div>`
+    : '';
+  return `
+    <div class="det-row">
+      <span class="badge" style="background:${col?col.color:'#1C2836'}">${esc(col?col.name:'Sin columna')}</span>
+      ${habit?'<span class="tag" style="background:#1C2836">Hábito diario</span>':''}
+      ${done?'<span class="tag" style="background:var(--ok)">✓ Finalizada</span>':(u!=='ok'?`<span class="tag" style="background:${URG_COLOR[u]}">${URG_LABEL[u]}</span>`:'')}
+
+    </div>
+    ${lockNote}
+    ${habitBox}
+    <div class="det-label">${habit?'Frecuencia':(t.dueMode==='time'?'Fecha y hora':'Fecha')}</div>
+    <div>${fmtWhen(t)}</div>
+    <div class="det-label">Detalles</div>
+    <div class="det-text">${t.details?esc(t.details):'<span class="muted">Sin detalles</span>'}</div>
+    ${taskAtts}
+    ${micro}
+    <div class="det-label">Creada por</div>
+    <div>${esc(personName(t.createdBy))}</div>
+    ${done?`<div class="det-label">Finalizada</div><div>${esc(personName(t.completedBy))} · ${fmtDateTime(t.completedAt)}</div>`:''}
+  `;
+}
+function setDetailButtons(t){
+  const done=t.status==='done';
+  const habit=isHabit(t);
+  $('btnDEdit').hidden=!canEdit(t);
+  $('btnDTransfer').hidden=done||!canMove(t);
+  const st=$('btnDStatus');
+  if(habit){
+    const sinPasos=!(t.micro||[]).length;
+    st.hidden=!(sinPasos&&canCheck(t));
+    st.textContent=habitDoneToday(t)?'Deshacer hoy':'✓ Hecho hoy';
+    st.className=habitDoneToday(t)?'btn btn-ghost':'btn btn-green';
+  }else{
+    st.textContent=done?'Reabrir':'Finalizar';
+    st.className=done?'btn btn-ghost':'btn btn-green';
+    st.hidden=!can('finalizar');
+  }
+  const lk=$('btnDLock');
+  lk.hidden=!isAdmin();
+  lk.textContent=t.locked?'Desbloquear tarea':'Bloquear tarea';
+  lk.className=t.locked?'btn btn-green':'btn btn-slate';
+  const pz=$('btnDPause');
+  pz.hidden=!isAdmin();
+  pz.textContent=t.paused?'Activar':'Pausar';
+  $('dActions').hidden=$('btnDEdit').hidden&&$('btnDTransfer').hidden&&st.hidden&&lk.hidden&&pz.hidden;
+}
+function refreshDetail(){
+  const t=findTask(detailId);
+  if(!t) return;
+  $('dTitle').textContent=t.title;
+  $('dBody').innerHTML=detailHTML(t);
+  setDetailButtons(t);
+}
+function openDetail(id){
+  const t=findTask(id);
+  if(!t) return;
+  detailId=id;
+  refreshDetail();
+  closeOverlays();
+  $('ovDetail').classList.add('open');
+}
+$('dBody').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.matches('[data-micro-toggle]')) toggleMicro(el.dataset.microToggle,el.checked);
+});
+$('dBody').addEventListener('click',e=>{
+  const au=e.target.closest('[data-auto]');
+  if(au){ setAuto(detailId,Number(au.dataset.auto)); return; }
+  const b=e.target.closest('[data-att-open],[data-att-dl]');
+  if(!b) return;
+  if(b.dataset.attOpen) openAttById(b.dataset.attOpen);
+  else downloadAttById(b.dataset.attDl);
+});
+function toggleMicro(mid,checked){
+  const t=findTask(detailId);
+  if(!t) return;
+  const m=(t.micro||[]).find(x=>x.id===mid);
+  if(!m||!canCheck(t)||(!isHabit(t)&&t.status==='done')){ refreshDetail(); return; }
+  if(isHabit(t)) m.doneOn=checked?todayISO():null;
+  else m.done=checked;
+  syncHabit(t);
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  refreshDetail();
+  renderAll();
+}
+/* Hábito sin pasos: marcar o desmarcar hoy */
+function toggleHabitManual(id){
+  const t=findTask(id);
+  if(!t||!isHabit(t)) return;
+  if(!canCheck(t)){ notAllowed(); return; }
+  if((t.micro||[]).length) return;
+  const today=todayISO();
+  const log=new Set(t.log||[]);
+  if(log.has(today)) log.delete(today); else log.add(today);
+  t.log=[...log].sort();
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  if(detailId===id) refreshDetail();
+  renderAll();
+}
+$('btnDEdit').onclick=()=>openForm(detailId);
+$('btnDTransfer').onclick=()=>openTransfer(detailId);
+$('btnDStatus').onclick=()=>{
+  const t=findTask(detailId); if(!t) return;
+  if(isHabit(t)){ toggleHabitManual(detailId); return; }
+  if(t.status==='done') reopenTask(detailId); else finishTask(detailId);
+};
+$('btnDPause').onclick=()=>{
+  if(!isAdmin()) return;
+  const t=findTask(detailId); if(!t) return;
+  t.paused=!t.paused;
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  refreshDetail();
+  renderAll();
+};
+$('btnDLock').onclick=()=>{
+  if(!isAdmin()) return;
+  const t=findTask(detailId); if(!t) return;
+  t.locked=!t.locked;
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  refreshDetail();
+  renderAll();
+};
+
+/* ---------- Finalizar y reabrir (la tarea sigue en el tablero) ---------- */
+function finishTask(id){
+  if(!can('finalizar')){ notAllowed(); return; }
+  const t=findTask(id);
+  if(!t||isHabit(t)) return;
+  const mp=microProgress(t);
+  const pending=mp.total-mp.done;
+  const msg=pending
+    ? `Faltan ${pending} paso(s) por hacer. ¿Finalizar "${t.title}" de todos modos?`
+    : `¿Marcar como finalizada "${t.title}"?`;
+  if(!confirm(msg)) return;
+  t.status='done';
+  t.completedAt=Date.now();
+  t.completedBy=currentId;
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  closeOverlays();
+  renderAll();
+}
+function reopenTask(id){
+  if(!can('finalizar')){ notAllowed(); return; }
+  const t=findTask(id);
+  if(!t) return;
+  t.status='pending';
+  delete t.completedAt;
+  delete t.completedBy;
+  t.updatedAt=Date.now();
+  if(!saveState()) return;
+  closeOverlays();
+  renderAll();
+}
+
+/* ---------- Transferir a otra columna ---------- */
+function openTransfer(id){
+  const t=findTask(id);
+  if(!t) return;
+  if(!canMove(t)){ if(t.locked) blockedMsg(); else notAllowed(); return; }
+  transferId=id;
+  const cur=colById(t.columnId);
+  $('tInfo').textContent=`"${t.title}" está en "${cur?cur.name:'—'}". Elige la nueva columna:`;
+  const box=$('tChoices');
+  box.innerHTML='';
+  visibleColumns().filter(c=>c.id!==t.columnId).forEach(c=>{
+    const b=document.createElement('button');
+    b.className='btn btn-blue btn-block';
+    b.textContent='Pasar a '+c.name;
+    b.onclick=()=>transferTo(c.id);
+    box.appendChild(b);
+  });
+  if(!box.children.length) box.innerHTML='<div class="muted small">No hay otras columnas. El administrador puede crearlas en Ajustes.</div>';
+  closeOverlays();
+  $('ovTransfer').classList.add('open');
+}
+function transferTo(colId){
+  const t=findTask(transferId);
+  if(t&&colById(colId)&&canMove(t)){
+    t.columnId=colId;
+    t.updatedAt=Date.now();
+    if(!saveState()) return;
+  }
+  transferId=null;
+  closeOverlays();
+  renderAll();
+}
+
+/* ---------- Mi cuenta ---------- */
+$('btnAccount').onclick=()=>{
+  const p=me();
+  if(!p) return;
+  closeOverlays();
+  $('aName').value=p.name;
+  $('aPin').value='';
+  $('aPin2').value='';
+  $('aErr').textContent='';
+  $('ovAccount').classList.add('open');
+  $('aName').focus();
+};
+$('formAccount').onsubmit=e=>{
+  e.preventDefault();
+  const p=me();
+  if(!p) return;
+  const name=$('aName').value.trim();
+  const pin=$('aPin').value;
+  const pin2=$('aPin2').value;
+  try{
+    checkName(name,p.id);
+    if(pin||pin2){
+      if(!/^\d{4}$/.test(pin)) throw new Error('El nuevo PIN debe tener 4 dígitos.');
+      if(pin!==pin2) throw new Error('Los PIN no coinciden.');
+    }
+  }catch(err){
+    $('aErr').textContent=err.message;
+    return;
+  }
+  p.name=name;
+  if(pin) p.pin=hashPin(p.id,pin);
+  if(!saveState()) return;
+  closeOverlays();
+  renderAll();
+};
+
+/* ---------- Ajustes (solo administrador) ---------- */
+function renderSettings(){
+  const curV=state.contentVersion||0, newV=normalizeData(SEED).contentVersion;
+  $('contentStatus').textContent=curV>=newV?'Tu contenido está al día.':'Hay contenido nuevo disponible.';
+  $('btnApplyContent').hidden=curV>=newV;
+  $('setCols').innerHTML=state.columns.map((c,i)=>`
+    <div class="col-item">
+      <input type="text" maxlength="40" value="${esc(c.name)}" data-col-name="${c.id}" aria-label="Nombre de la fase">
+      <input type="color" value="${c.color}" data-col-color="${c.id}" aria-label="Color de la fase">
+      <div class="row-btns">
+        <button type="button" class="btn btn-ghost btn-sm" data-col-up="${c.id}" ${i===0?'disabled':''}>▲</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-col-down="${c.id}" ${i===state.columns.length-1?'disabled':''}>▼</button>
+        <button type="button" class="btn btn-danger btn-sm" data-col-del="${c.id}">Eliminar</button>
+      </div>
+      <label class="check" style="flex:1 1 100%"><input type="checkbox" data-col-adv="${c.id}" ${c.advanced?'checked':''}> Sección avanzada (solo hombres)</label>
+      <input type="text" maxlength="400" value="${esc(c.desc||'')}" data-col-desc="${c.id}" placeholder="Descripción de la fase" aria-label="Descripción de la fase" style="flex:1 1 100%">
+    </div>`).join('')||'<div class="empty">No hay fases</div>';
+  $('cColor').value=PALETTE[state.columns.length%PALETTE.length];
+  $('setSupport').value=(state.settings&&state.settings.support)||'';
+  $('txtWelcome').value=welcomeTexts().join('\n\n');
+  $('txtTerms').value=termsToText(termsData());
+  $('setPeople').innerHTML=state.persons.map(p=>`
+    <div class="person-card">
+      <div class="col-item"><input type="text" maxlength="40" value="${esc(p.name)}" data-person-name="${p.id}" aria-label="Nombre de la persona">${p.id===currentId?' <span class="muted small">(tú)</span>':''}</div>
+      <div class="col-item"><span class="muted small">Sexo:</span><select data-gender="${p.id}"><option value="" ${!p.gender?'selected':''}>Sin definir</option><option value="hombre" ${p.gender==='hombre'?'selected':''}>Hombre</option><option value="mujer" ${p.gender==='mujer'?'selected':''}>Mujer</option></select></div>
+      <label class="check"><input type="checkbox" data-admin="${p.id}" ${p.admin?'checked':''}> Administrador (acceso a Ajustes)</label>
+      <div class="perm-grid">
+        ${PERMS.map(pr=>`<label class="check"><input type="checkbox" data-perm="${pr.k}" data-uid="${p.id}" ${(p.admin||p.perms[pr.k])?'checked':''} ${p.admin?'disabled':''}> ${pr.l}</label>`).join('')}
+      </div>
+      <div class="row-btns">
+        <button type="button" class="btn btn-ghost btn-sm" data-pin-toggle="${p.id}">Cambiar PIN</button>
+        ${p.id!==currentId?`<button type="button" class="btn btn-danger btn-sm" data-person-del="${p.id}">Eliminar persona</button>`:''}
+      </div>
+      <div class="pin-form" data-pin-form="${p.id}" hidden>
+        <input type="password" inputmode="numeric" maxlength="4" placeholder="Nuevo PIN (4 dígitos)" data-pin-input="${p.id}" autocomplete="off">
+        <div class="row-btns"><button type="button" class="btn btn-blue btn-sm" data-pin-save="${p.id}">Guardar PIN</button></div>
+        <div class="err" data-pin-err="${p.id}"></div>
+      </div>
+    </div>`).join('');
+}
+
+$('settingsView').addEventListener('change',e=>{
+  if(!isAdmin()) return;
+  const el=e.target;
+  if(el.matches('[data-support]')){
+    state.settings.support=el.value.trim();
+    saveState();
+    return;
+  }
+  if(el.matches('[data-person-name]')){
+    const p=personById(el.dataset.personName);
+    if(!p) return;
+    const name=el.value.trim();
+    try{
+      checkName(name,p.id);
+      p.name=name;
+      if(saveState()) renderAll();
+    }catch(err){
+      alert(err.message);
+      el.value=p.name;
+    }
+    return;
+  }
+  if(el.matches('[data-col-desc]')){
+    const c=colById(el.dataset.colDesc);
+    if(c){ c.desc=el.value.trim(); if(saveState()) renderAll(); }
+    return;
+  }
+  if(el.matches('[data-col-adv]')){
+    const c=colById(el.dataset.colAdv);
+    if(c){ c.advanced=el.checked; if(saveState()) renderAll(); }
+    return;
+  }
+  if(el.matches('[data-gender]')){
+    const p=personById(el.dataset.gender);
+    if(p){ p.gender=el.value||null; saveState(); }
+    return;
+  }
+  if(el.matches('[data-col-name]')){
+    const c=colById(el.dataset.colName);
+    if(!c) return;
+    const v=el.value.trim();
+    if(!v){ el.value=c.name; return; }
+    c.name=v;
+    if(saveState()) renderAll();
+    return;
+  }
+  if(el.matches('[data-col-color]')){
+    const c=colById(el.dataset.colColor);
+    if(!c) return;
+    c.color=el.value;
+    if(saveState()) renderAll();
+    return;
+  }
+  if(el.matches('[data-perm]')){
+    const p=personById(el.dataset.uid);
+    if(!p||p.admin) return;
+    p.perms[el.dataset.perm]=el.checked;
+    saveState();
+    return;
+  }
+  if(el.matches('[data-admin]')){
+    const p=personById(el.dataset.admin);
+    if(!p) return;
+    const otherAdmins=state.persons.filter(x=>x.admin&&x.id!==p.id).length;
+    if(!el.checked&&otherAdmins===0){
+      el.checked=true;
+      alert('Debe quedar al menos un administrador.');
+      return;
+    }
+    p.admin=el.checked;
+    if(!saveState()) return;
+    renderSettings();
+    if(!isAdmin()) setView('board');
+    else updateHeader();
+  }
+});
+
+$('settingsView').addEventListener('click',e=>{
+  if(!isAdmin()) return;
+  const t=e.target;
+  let b;
+  if(b=t.closest('[data-col-up]')) moveCol(b.dataset.colUp,-1);
+  else if(b=t.closest('[data-col-down]')) moveCol(b.dataset.colDown,1);
+  else if(b=t.closest('[data-col-del]')) deleteCol(b.dataset.colDel);
+  else if(b=t.closest('[data-pin-toggle]')){
+    const f=document.querySelector(`[data-pin-form="${b.dataset.pinToggle}"]`);
+    if(!f) return;
+    f.hidden=!f.hidden;
+    if(!f.hidden) f.querySelector('input').focus();
+  }
+  else if(b=t.closest('[data-pin-save]')) savePin(b.dataset.pinSave);
+  else if(b=t.closest('[data-person-del]')) deletePerson(b.dataset.personDel);
+  else if(b=t.closest('[data-apply-content]')) applyContent();
+  else if(b=t.closest('[data-reset]')) resetTestData();
+});
+
+function moveCol(id,dir){
+  const i=state.columns.findIndex(c=>c.id===id);
+  const j=i+dir;
+  if(i<0||j<0||j>=state.columns.length) return;
+  [state.columns[i],state.columns[j]]=[state.columns[j],state.columns[i]];
+  if(!saveState()) return;
+  renderSettings();
+  renderAll();
+}
+function deleteCol(id){
+  const c=colById(id);
+  if(!c) return;
+  if(state.columns.length<=1){ alert('Debe quedar al menos una columna.'); return; }
+  const others=state.columns.filter(x=>x.id!==id);
+  const n=state.tasks.filter(t=>t.columnId===id).length;
+  const msg=n
+    ? `Eliminar la columna "${c.name}". Sus ${n} tarea(s) pasarán a "${others[0].name}". ¿Continuar?`
+    : `¿Eliminar la columna "${c.name}"?`;
+  if(!confirm(msg)) return;
+  state.tasks.forEach(t=>{
+    if(t.columnId===id){ t.columnId=others[0].id; t.updatedAt=Date.now(); }
+  });
+  state.columns=others;
+  if(!saveState()) return;
+  renderSettings();
+  renderAll();
+}
+/* Elimina una persona. Se le quita de las tareas donde estaba asignada; sus tareas y firmas se conservan. */
+function deletePerson(id){
+  const p=personById(id);
+  if(!p) return;
+  if(id===currentId){ alert('No puedes eliminar tu propia cuenta. Pide a otro administrador que lo haga.'); return; }
+  if(p.admin&&state.persons.filter(x=>x.admin).length<=1){ alert('No puedes eliminar al único administrador.'); return; }
+  if(!confirm(`¿Eliminar a "${p.name}"? Se quitará de las tareas donde estaba asignada. No se puede deshacer.`)) return;
+  state.persons=state.persons.filter(x=>x.id!==id);
+  state.tasks.forEach(t=>{ t.assignees=(t.assignees||[]).filter(a=>a!==id); });
+  if(!saveState()) return;
+  renderSettings();
+  renderAll();
+}
+/* Deja la app lista para compartir: borra tareas, adjuntos y personas, excepto la cuenta del administrador que lo hace */
+async function resetTestData(){
+  if(!isAdmin()) return;
+  const word=prompt('Esto borra TODAS las tareas, hábitos, archivos adjuntos y personas, excepto tu cuenta de administrador. Las columnas y los contactos de apoyo se conservan.\n\nPara continuar, escribe BORRAR:');
+  if(word!=='BORRAR'){ if(word!==null) alert('No se borró nada.'); return; }
+  const ids=allReferencedAtts().map(a=>a.id);
+  state.persons=state.persons.filter(p=>p.id===currentId);
+  state.tasks=[];
+  if(!saveState()) return;
+  for(const id of ids){ try{ await idbDel(id); }catch(e){} }
+  renderSettings();
+  renderAll();
+  alert('Listo. La app está limpia para compartir.');
+}
+/* Aplica el contenido nuevo sin perder el progreso: pasos marcados, hábitos, finalizadas, archivos y pausas */
+function applyContent(){
+  if(!isAdmin()){ notAllowed(); return; }
+  if(!confirm('Esto actualiza las fases y las tareas de esta app. Tu progreso se conserva (pasos marcados, hábitos, finalizadas y archivos). Las tareas que ya no están en el contenido nuevo pasan a Archivo. ¿Continuar?')) return;
+  const seedData=normalizeData(SEED);
+  const seedIds=new Set(seedData.tasks.map(t=>t.id));
+  const previous={};
+  state.tasks.forEach(t=>{ previous[t.id]=t; });
+  const merged=seedData.tasks.map(st=>{
+    const o=previous[st.id];
+    if(!o) return st;
+    return {...st,
+      status:o.status, completedAt:o.completedAt, completedBy:o.completedBy,
+      paused:(o.columnId==='arch'?st.paused:o.paused), log:o.log||[], auto:o.auto||[],
+      attachments:o.attachments||[], createdBy:o.createdBy||st.createdBy,
+      micro:st.micro.map(m=>{
+        const om=(o.micro||[]).find(x=>x.id===m.id);
+        return om?{...m,done:om.done,doneOn:om.doneOn,attachments:om.attachments||[]}:m;
+      })
+    };
+  });
+  const leftovers=state.tasks.filter(t=>!seedIds.has(t.id)).map(t=>({...t,columnId:'arch',paused:true}));
+  state={persons:state.persons,settings:state.settings,columns:seedData.columns,tasks:[...merged,...leftovers],contentVersion:seedData.contentVersion};
+  if(!saveState()) return;
+  renderSettings();
+  renderAll();
+  alert('Contenido actualizado.');
+}
+function savePin(id){
+  const p=personById(id);
+  const input=document.querySelector(`[data-pin-input="${id}"]`);
+  const err=document.querySelector(`[data-pin-err="${id}"]`);
+  if(!p||!input||!err) return;
+  if(!/^\d{4}$/.test(input.value)){
+    err.className='err';
+    err.textContent='El PIN debe tener 4 dígitos.';
+    return;
+  }
+  p.pin=hashPin(p.id,input.value);
+  if(!saveState()) return;
+  input.value='';
+  err.className='ok';
+  err.textContent='PIN cambiado.';
+}
+
+$('formCol').onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin()){ notAllowed(); return; }
+  const name=$('cName').value.trim();
+  if(!name){ $('cErr').textContent='Escribe el nombre de la columna.'; return; }
+  state.columns.push({id:uid(),name,color:$('cColor').value});
+  if(!saveState()){ state.columns.pop(); return; }
+  $('cName').value='';
+  $('cErr').textContent='';
+  renderSettings();
+  renderAll();
+};
+
+$('formPerson').onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin()){ notAllowed(); return; }
+  try{
+    const p=createPerson($('pName').value,$('pPin').value,$('pPin2').value,$('pAdmin').checked);
+    $('formPerson').reset();
+    $('pErr').className='ok';
+    $('pErr').textContent=`"${p.name}" agregado. Ajusta sus permisos en la lista de arriba.`;
+    renderSettings();
+  }catch(err){
+    $('pErr').className='err';
+    $('pErr').textContent=err.message;
+  }
+};
+
+/* ---------- Exportar respaldo (incluye adjuntos y ajustes) ---------- */
+function blobToDataURL(blob){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+$('btnExport').onclick=async()=>{
+  if(!can('respaldo')){ notAllowed(); return; }
+  const adjuntos={};
+  let fallidos=0;
+  for(const a of allReferencedAtts()){
+    if(!isBlobKind(a.kind)) continue;
+    const blob=await idbGet(a.id);
+    if(blob){
+      try{ adjuntos[a.id]=await blobToDataURL(blob); }
+      catch(e){ fallidos++; }
+    }
+  }
+  const data={
+    app:'gestionTareas',
+    version:8,
+    exportedAt:Date.now(),
+    persons:state.persons,
+    columns:state.columns,
+    tasks:state.tasks,
+    settings:state.settings,
+    contentVersion:state.contentVersion||0,
+    adjuntos
+  };
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`tareas-respaldo-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(fallidos) alert(`Se exportó el respaldo, pero ${fallidos} archivo(s) no se pudieron incluir.`);
+};
+
+/* ---------- Importar respaldo ---------- */
+$('btnImport').onclick=()=>{
+  if(!can('respaldo')){ notAllowed(); return; }
+  $('fileImport').click();
+};
+$('fileImport').onchange=e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const d=JSON.parse(reader.result);
+      const valid=d&&d.app==='gestionTareas'&&Array.isArray(d.persons)&&(Array.isArray(d.tasks)||Array.isArray(d.done));
+      if(!valid) throw new Error('El archivo no es un respaldo de esta app.');
+      importData=normalizeData(d);
+      importAdjuntos=d.adjuntos||{};
+      const pend=importData.tasks.filter(t=>t.status!=='done'&&!isHabit(t)).length;
+      const hab=importData.tasks.filter(t=>isHabit(t)).length;
+      const fin=importData.tasks.filter(t=>t.status==='done').length;
+      const nArch=Object.keys(importAdjuntos).length;
+      $('impInfo').textContent=`El respaldo tiene ${importData.persons.length} persona(s), ${importData.columns.length} columna(s), ${pend} tarea(s), ${hab} hábito(s), ${fin} finalizada(s) y ${nArch} archivo(s) adjunto(s). ¿Cómo quieres importarlo?`;
+      closeOverlays();
+      $('ovImport').classList.add('open');
+    }catch(err){
+      alert('No se pudo leer el archivo: '+err.message);
+    }
+  };
+  reader.onerror=()=>alert('No se pudo leer el archivo.');
+  reader.readAsText(file);
+};
+
+function mergeData(b){
+  const idMap={};
+  b.persons.forEach(p=>{
+    const local=personById(p.id)||state.persons.find(x=>x.name.toLowerCase()===String(p.name).toLowerCase());
+    if(local){
+      idMap[p.id]=local.id;
+    }else{
+      state.persons.push(p);
+      idMap[p.id]=p.id;
+    }
+  });
+  b.columns.forEach(c=>{ if(!colById(c.id)) state.columns.push({...c}); });
+  if(!state.settings.support&&b.settings&&b.settings.support) state.settings.support=b.settings.support;
+
+  const remap=ids=>(ids||[]).map(id=>idMap[id]||id);
+  b.tasks.forEach(bt=>{
+    const t={...bt,
+      assignees:remap(bt.assignees),
+      createdBy:idMap[bt.createdBy]||bt.createdBy,
+      completedBy:idMap[bt.completedBy]||bt.completedBy
+    };
+    if(!colById(t.columnId)) t.columnId=firstColId();
+    const i=state.tasks.findIndex(x=>x.id===t.id);
+    if(i<0) state.tasks.push(t);
+    else if((t.updatedAt||0)>(state.tasks[i].updatedAt||0)) state.tasks[i]=t;
+  });
+}
+async function restoreAdjuntos(adjuntos){
+  for(const id of Object.keys(adjuntos||{})){
+    try{
+      const blob=await (await fetch(adjuntos[id])).blob();
+      await idbPut(id,blob);
+    }catch(e){}
+  }
+}
+async function applyImport(mode){
+  if(!importData) return;
+  const sid=currentId;
+  try{
+    if(mode==='replace'){
+      state={persons:importData.persons,columns:importData.columns,tasks:importData.tasks,settings:importData.settings,contentVersion:importData.contentVersion};
+    }else{
+      mergeData(importData);
+    }
+    await restoreAdjuntos(importAdjuntos);
+  }catch(err){
+    alert('Error al importar: '+err.message);
+    return;
+  }
+  if(!saveState()) return;
+  importData=null;
+  importAdjuntos={};
+  closeOverlays();
+  if(sid&&personById(sid)){
+    currentId=sid;
+    if(currentView==='settings'&&!isAdmin()) currentView='board';
+    setView(currentView);
+    renderAll();
+    if(currentView==='settings') renderSettings();
+    checkAlerts();
+    alert('Respaldo importado correctamente.');
+  }else{
+    alert('Respaldo importado. Tu usuario no existe en el respaldo; inicia sesión de nuevo.');
+    endSession();
+  }
+}
+$('btnImportMerge').onclick=()=>applyImport('merge');
+$('btnImportReplace').onclick=()=>{
+  if(confirm('Esto reemplazará TODOS los datos de este dispositivo, incluidos los archivos adjuntos. ¿Continuar?')) applyImport('replace');
+};
+
+
+/* ---------- Términos y condiciones ---------- */
+const TERMS_VERSION='2026-12-09';
+const TERMS=[
+ ['1. Aceptación',['Al usar MI NUEVO YO, aceptas estos términos. Si no estás de acuerdo, no la uses.']],
+ ['2. Qué es',['MI NUEVO YO es una herramienta para organizar tareas, pasos diarios y hábitos. Nace de una experiencia personal de superación y se comparte para acompañar a quien la necesite. La responsable es Danilo Mendez.']],
+ ['3. No sustituye la ayuda profesional',['MI NUEVO YO no ofrece terapia, asesoría psicológica, médica, financiera ni legal. Su contenido es informativo y de organización personal. Si atraviesas una crisis, busca ayuda profesional. Si estás en peligro inmediato, llama a los servicios de emergencia de tu país (en Venezuela, el 911).']],
+ ['4. Uso permitido',['Puedes usar la herramienta para tu uso personal y, si el responsable lo autoriza, para acompañar a otras personas.','No puedes copiarla, redistribuirla, venderla ni usar su contenido con fines comerciales sin autorización escrita del responsable. Tampoco puedes usarla para acosar, dañar a otras personas o suplantar la identidad de alguien.','Algunas secciones están dirigidas a un público específico. Cada persona ve el contenido que corresponde a su sexo indicado al ingresar.']],
+ ['5. Datos y privacidad',['• Los datos se guardan en el navegador de tu dispositivo. La herramienta no envía tus tareas a servidores del responsable. Si esto cambia en el futuro, serás notificado.','• Al ingresar por primera vez se pide indicar si eres hombre o mujer. Ese dato se guarda en tu dispositivo y solo se usa para mostrar el contenido correspondiente.','• Eres responsable de tu PIN y de tus respaldos. Si borras el navegador o pierdes el dispositivo, los datos pueden perderse.','• Si usas la herramienta dentro de un grupo, quien la administre puede ver las tareas y personas de ese grupo.','• No solicitamos cédula, números de cuenta bancaria ni contraseñas. Los aportes o siembras se hacen de forma directa.']],
+ ['6. Contenido y propiedad intelectual',['• El método, los textos, la estructura y el diseño de MI NUEVO YO son propiedad de Danilo Mendez y están protegidos por la legislación venezolana y los tratados internacionales de derechos de autor.','• Los materiales de terceros (libros, videos, citas) pertenecen a sus autores. Solo pueden incluirse con su permiso o con referencia a la fuente.','• Los enlaces a YouTube, Google Drive u otros sitios se rigen por sus propios términos.']],
+ ['7. Aportes voluntarios ("siembra")',['Los aportes son voluntarios. Ayudan a mantener la herramienta y a dar acceso a otras personas. No garantizan resultados específicos. No hay reembolso de los aportes.']],
+ ['8. Limitación de responsabilidad',['MI NUEVO YO se ofrece tal cual. Hacemos lo razonable para que funcione bien, pero no garantizamos que esté libre de errores, disponible en todo momento ni que produzca resultados determinados. No somos responsables de decisiones personales, financieras o de salud tomadas con base en su contenido, ni de pérdidas de datos en tu dispositivo, en la medida que permita la ley.']],
+ ['9. Cambios',['Podemos actualizar la herramienta y estos términos. Si el cambio es importante, te lo informaremos dentro de la app. Si sigues usándola después, aceptas los cambios.']],
+ ['10. Suspensión',['Podemos suspender el acceso a quien incumpla estos términos. Puedes dejar de usar la herramienta en cualquier momento.']],
+ ['11. Ley aplicable',['Estos términos se rigen por las leyes de la República Bolivariana de Venezuela. Para cualquier controversia, las partes se someten a los tribunales competentes de Valencia.']],
+ ['12. Contacto',['dgfinanzasp@gmail.com']]
+];
+function termsHTML(){
+  return '<p class="muted small">Última actualización: '+esc(termsDateLabel())+'</p>'+
+    termsData().map(([t,ps])=>`<h3>${esc(t)}</h3>`+ps.map(p=>`<p>${esc(p)}</p>`).join('')).join('');
+}
+/* Orden de pantallas al entrar: sexo (una vez), términos (al cambiar la versión), bienvenida */
+function afterLogin(){
+  const p=me(); if(!p) return;
+  if(!p.gender){ $('ovGender').classList.add('open'); return; }
+  if(p.termsVersion!==currentTermsVersion()){ openTermsAccept(); return; }
+  enterApp();
+}
+function setGender(g){
+  const p=me(); if(!p) return;
+  p.gender=g;
+  if(!saveState()) return;
+  $('ovGender').classList.remove('open');
+  afterLogin();
+}
+$('btnGenderH').onclick=()=>setGender('hombre');
+$('btnGenderM').onclick=()=>setGender('mujer');
+function openTermsAccept(){
+  $('termsAcceptText').innerHTML=termsHTML();
+  $('termsAcceptText').scrollTop=0;
+  $('termsCheck').checked=false;
+  $('btnTermsAccept').disabled=true;
+  $('ovTermsAccept').classList.add('open');
+}
+$('termsCheck').onchange=()=>{ $('btnTermsAccept').disabled=!$('termsCheck').checked; };
+$('btnTermsAccept').onclick=()=>{
+  const p=me(); if(!p||!$('termsCheck').checked) return;
+  p.termsVersion=currentTermsVersion();
+  p.termsDate=new Date().toISOString();
+  if(!saveState()) return;
+  $('ovTermsAccept').classList.remove('open');
+  afterLogin();
+};
+$('btnTermsDecline').onclick=()=>{
+  $('ovTermsAccept').classList.remove('open');
+  endSession();
+};
+function openTermsRead(){
+  $('termsReadText').innerHTML=termsHTML();
+  $('ovTermsRead').classList.add('open');
+}
+$('btnTermsLogin').onclick=openTermsRead;
+$('btnTerms').onclick=openTermsRead;
+
+
+/* ---------- Fases: tarjetas, detalle y edición ---------- */
+function phaseCounts(colId){
+  const list=state.tasks.filter(t=>t.columnId===colId);
+  return {
+    activas:list.filter(t=>t.status!=='done'&&!t.paused).length,
+    pausa:list.filter(t=>t.status!=='done'&&t.paused).length,
+    hechas:list.filter(t=>t.status==='done').length
+  };
+}
+function phaseCardHTML(c){
+  const k=phaseCounts(c.id);
+  return `<button type="button" class="phase-card" data-phase="${c.id}" aria-label="Abrir ${esc(c.name)}">
+    <span class="phase-badge" style="background:${c.color}">${esc(c.name)}</span>
+    <span class="phase-desc">${esc(c.desc||'Sin descripción')}</span>
+    <span class="phase-foot"><span>${k.activas} activas</span><span>${k.pausa} en pausa</span><span>${k.hechas} hechas</span></span>
+  </button>`;
+}
+function openPhase(id){
+  const c=colById(id);
+  if(!c||!canSeeColumn(c)) return;
+  currentPhase=id;
+  setView('phase');
+}
+function renderPhase(){
+  const c=colById(currentPhase);
+  if(!c||!canSeeColumn(c)){ setView('board'); return; }
+  const k=phaseCounts(c.id);
+  const admin=isAdmin();
+  $('phaseHead').innerHTML=`
+    <div class="phase-hero" style="box-shadow:inset 4px 0 0 ${c.color}">
+      <span class="phase-badge" style="background:${c.color}">${esc(c.name)}</span>
+      <p class="phase-desc">${esc(c.desc||'')}</p>
+      <p class="muted small" style="margin:0">${k.activas} activas · ${k.pausa} en pausa · ${k.hechas} hechas</p>
+      ${admin?`<div class="row-btns">
+        <button type="button" class="btn btn-ghost btn-sm" data-phase-edit="${c.id}">Editar fase</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-phase-move="-1">Subir fase</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-phase-move="1">Bajar fase</button>
+        <button type="button" class="btn btn-blue btn-sm" id="btnPhaseAdd">+ Agregar tarea</button>
+      </div>`:''}
+    </div>`;
+  const list=tasksIn(c.id);
+  $('phaseList').innerHTML=list.length?list.map(taskCard).join(''):'<div class="empty">Esta fase aún no tiene tareas.</div>';
+}
+function openPhaseEdit(id){
+  if(!isAdmin()){ notAllowed(); return; }
+  const c=id?colById(id):null;
+  phaseEditId=c?c.id:null;
+  $('phTitle').textContent=c?'Editar fase':'Nueva fase';
+  $('phName').value=c?c.name:'';
+  $('phDesc').value=c?(c.desc||''):'';
+  $('phColor').value=c?c.color:PALETTE[state.columns.length%PALETTE.length];
+  $('phAdv').checked=c?!!c.advanced:false;
+  $('btnPhDelete').hidden=!c;
+  $('phErr').textContent='';
+  closeOverlays();
+  $('ovPhase').classList.add('open');
+  $('phName').focus();
+}
+function deletePhase(id){
+  if(!isAdmin()){ notAllowed(); return; }
+  const c=colById(id); if(!c) return;
+  if(state.columns.length<=1){ alert('Debe quedar al menos una fase.'); return; }
+  const others=state.columns.filter(x=>x.id!==id);
+  const dest=others.find(x=>x.id==='arch')||others[0];
+  const n=state.tasks.filter(t=>t.columnId===id).length;
+  if(!confirm(`Eliminar la fase "${c.name}".${n?` Sus ${n} tarea(s) pasarán a "${dest.name}".`:''} ¿Continuar?`)) return;
+  state.tasks.forEach(t=>{ if(t.columnId===id){ t.columnId=dest.id; t.updatedAt=Date.now(); } });
+  state.columns=others;
+  if(!saveState()) return;
+  closeOverlays();
+  if(currentPhase===id) currentPhase=null;
+  if(currentView==='phase') setView('board');
+  renderAll();
+  if(currentView==='settings') renderSettings();
+}
+$('formPhase').onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin()){ notAllowed(); return; }
+  const name=$('phName').value.trim();
+  if(!name){ $('phErr').textContent='Escribe el nombre de la fase.'; return; }
+  const data={name,desc:$('phDesc').value.trim(),color:$('phColor').value,advanced:$('phAdv').checked};
+  if(phaseEditId){
+    Object.assign(colById(phaseEditId),data);
+  }else{
+    state.columns.push({id:uid(),...data});
+  }
+  if(!saveState()) return;
+  closeOverlays();
+  renderAll();
+  if(currentView==='settings') renderSettings();
+};
+$('btnPhDelete').onclick=()=>deletePhase(phaseEditId);
+$('btnPhaseBack').onclick=()=>setView('board');
+$('phaseList').onclick=onCardClick;
+$('phaseView').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-phase-edit]');
+  if(ed){ openPhaseEdit(ed.dataset.phaseEdit); return; }
+  const mv=e.target.closest('[data-phase-move]');
+  if(mv){ moveCol(currentPhase,Number(mv.dataset.phaseMove)); return; }
+  if(e.target.closest('#btnPhaseAdd')){ openForm(null); }
+});
+
+/* ---------- Pasos del formulario ---------- */
+function syncDraftMicroText(){
+  document.querySelectorAll('[data-micro-text]').forEach(inp=>{
+    const m=draftMicro.find(x=>x.id===inp.dataset.microText);
+    if(m) m.text=inp.value;
+  });
+}
+$('formTask').addEventListener('click',e=>{
+  const u=e.target.closest('[data-micro-up],[data-micro-down]');
+  if(!u) return;
+  syncDraftMicroText();
+  const id=u.dataset.microUp||u.dataset.microDown;
+  const i=draftMicro.findIndex(m=>m.id===id);
+  const j=i+(u.dataset.microUp?-1:1);
+  if(i<0||j<0||j>=draftMicro.length) return;
+  [draftMicro[i],draftMicro[j]]=[draftMicro[j],draftMicro[i]];
+  renderDraftMicro();
+});
+$('btnFormDelete').onclick=()=>deleteTask(editingId);
+async function deleteTask(id){
+  if(!isAdmin()){ notAllowed(); return; }
+  const t=findTask(id); if(!t) return;
+  if(!confirm(`¿Eliminar la tarea "${t.title}"? Se borran también sus archivos guardados en este dispositivo. No se puede deshacer.`)) return;
+  const ids=[...(t.attachments||[]),...(t.micro||[]).flatMap(m=>m.attachments||[])].filter(a=>isBlobKind(a.kind)).map(a=>a.id);
+  state.tasks=state.tasks.filter(x=>x.id!==id);
+  if(!saveState()) return;
+  for(const x of ids){ try{ await idbDel(x); }catch(err){} }
+  editingId=null;
+  closeOverlays();
+  renderAll();
+}
+
+/* ---------- Textos editables: bienvenida y términos ---------- */
+function welcomeTexts(){
+  return (state.settings&&Array.isArray(state.settings.welcome)&&state.settings.welcome.length)?state.settings.welcome:WELCOME;
+}
+function termsToText(data){
+  return data.map(([t,ps])=>`# ${t}\n\n${ps.join('\n\n')}`).join('\n\n');
+}
+function parseTerms(raw){
+  const out=[];
+  raw.split(/\n(?=# )/).forEach(block=>{
+    const lines=block.trim().split('\n');
+    if(!lines[0]||!lines[0].startsWith('# ')) return;
+    const title=lines[0].slice(2).trim();
+    const body=lines.slice(1).join('\n').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+    if(title) out.push([title,body]);
+  });
+  return out;
+}
+function termsData(){
+  const raw=state.settings&&state.settings.terms;
+  if(!raw) return TERMS;
+  const parsed=parseTerms(raw);
+  return parsed.length?parsed:TERMS;
+}
+function currentTermsVersion(){ return (state.settings&&state.settings.termsVersion)||TERMS_VERSION; }
+function termsDateLabel(){ return (state.settings&&state.settings.termsDateLabel)||'09/12/2026'; }
+function saveTexts(){
+  if(!isAdmin()){ notAllowed(); return; }
+  const w=$('txtWelcome').value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  const parsed=parseTerms($('txtTerms').value.trim());
+  if(!w.length){ $('txtErr').className='err'; $('txtErr').textContent='La bienvenida no puede estar vacía.'; return; }
+  if(!parsed.length){ $('txtErr').className='err'; $('txtErr').textContent='Los términos necesitan al menos un título que empiece con "# ".'; return; }
+  const previous=state.settings.terms||termsToText(TERMS);
+  const next=termsToText(parsed);
+  state.settings.welcome=w;
+  state.settings.terms=next;
+  if(next!==previous){
+    state.settings.termsVersion=new Date().toISOString();
+    state.settings.termsDateLabel=fmtDate(todayISO());
+  }
+  if(!saveState()) return;
+  $('txtErr').className='ok';
+  $('txtErr').textContent='Textos guardados.';
+  renderSettings();
+}
+$('btnSaveTexts').onclick=saveTexts;
+
+/* ---------- Arranque ---------- */
+restoreSession();
+if(seedFresh&&SEED.adjuntos) restoreAdjuntos(SEED.adjuntos);
+if(me()) afterLogin(); else showLogin();
+</script>
+</body>
+</html>
