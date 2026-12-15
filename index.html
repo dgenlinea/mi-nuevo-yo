@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Nuevo Yo</title>
+<style>
+:root{--gold:#c9a84c;--gold2:#f0d68a;--bg:#0b0b0b;--panel:#161616;--text:#f3efe4;--muted:#a79d86;--line:#3a3020}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(circle at 15% 85%,#2a1f0c 0,transparent 40%),radial-gradient(circle at 90% 10%,#1d1609 0,transparent 35%),var(--bg);display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 5vw;border-bottom:1px solid var(--line);background:#141414}
+.brand{font-family:Georgia,serif;color:var(--gold2);font-size:26px}
+nav a{color:var(--gold);text-decoration:none;margin-left:18px;cursor:pointer;font-size:15px}
+nav a:hover{color:var(--gold2)}
+main{flex:1;padding:40px 5vw}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px;border-top:1px solid #2a2418}
+footer a{color:var(--muted);margin:0 10px;cursor:pointer}
+.hidden{display:none!important}
+.gold{color:var(--gold2);font-family:Georgia,serif;font-weight:400}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.card{max-width:440px;margin:30px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+.wide{max-width:760px;margin:0 auto}
+.card+.card{margin-top:20px}
+form{display:flex;flex-direction:column;gap:12px}
+input[type=text],input[type=email],input[type=password]{background:#0d0d0d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:15px;width:100%}
+input:focus{outline:none;border-color:var(--gold)}
+.radios{display:flex;gap:24px;color:var(--text)}
+.radios label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--text);font-size:14px}
+.btn{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#111;border:0;padding:12px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.link{color:var(--gold);cursor:pointer;text-decoration:underline}
+.msg{padding:10px 12px;border-radius:8px;margin-top:14px;font-size:14px;line-height:1.4}
+.err{background:#4a1515;color:#ffb4b4}.ok{background:#1d3a20;color:#b9f5c2}.info{background:#2a2412;color:var(--gold2)}
+.grid{display:grid;grid-template-columns:repeat(3,220px);gap:36px;justify-content:center;max-width:960px;margin:0 auto}
+.orb{width:220px;height:220px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 24px #c9a84c55,inset 0 0 30px #000a;background:radial-gradient(circle at 35% 25%,#3a3a3a,#111 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:transform .2s,box-shadow .2s;text-align:center;padding:20px}
+.orb:hover{transform:scale(1.04);box-shadow:0 0 36px #c9a84c88}
+.orb.done{border-color:var(--gold2);box-shadow:0 0 40px var(--gold)}
+.orb .num{position:absolute;top:26px;right:26px;border:1px solid var(--gold);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.orb .sym{color:var(--gold);height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}.orb .sym svg{width:64px;height:64px}
+.orb small{color:var(--gold);letter-spacing:2px;font-size:12px;margin-top:4px}
+.orb h3{margin:4px 0;font-weight:400;font-size:20px}
+.orb span{color:var(--muted);font-size:13px}
+.ring{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);transform:rotate(-90deg);pointer-events:none}
+.ring circle{fill:none;stroke-width:3}
+.ring .rt{stroke:#c9a84c38}
+.ring .rf{stroke:var(--gold2);stroke-linecap:round;transition:stroke-dasharray .5s}
+.bar{height:10px;background:#2a2418;border-radius:6px;overflow:hidden;margin:12px 0}
+.bar div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.list label{display:flex;gap:12px;align-items:center;padding:14px;background:#0f0f0f;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer;font-size:15px}
+.list input{width:18px;height:18px;accent-color:var(--gold)}
+.quote{font-style:italic;color:var(--gold2);border-left:3px solid var(--gold);padding-left:14px}
+.modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal .box{background:var(--panel);border:1px solid var(--gold);border-radius:12px;max-width:620px;max-height:80vh;overflow:auto;padding:26px;line-height:1.6;font-size:14px;color:var(--text)}
+.modal .btn{margin-top:14px}
+#welcome{position:fixed;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.wbox{max-width:620px;width:100%;max-height:88vh;overflow:auto;background:linear-gradient(160deg,#2e2412,#120e06 65%);border:2px solid var(--gold2);border-radius:18px;padding:34px 30px;text-align:center;animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 30px #c9a84c55}to{box-shadow:0 0 70px #f0d68acc}}
+.wbadge{display:inline-block;letter-spacing:3px;font-size:12px;color:#111;background:var(--gold2);padding:6px 14px;border-radius:20px;font-weight:700}
+.wtitle{font-family:Georgia,serif;font-size:30px;color:var(--gold2);margin:16px 0 18px;font-weight:400}
+.wtext{text-align:left;line-height:1.75;font-size:16px}
+.wtext p{margin:0 0 14px}
+.wbox .btn{width:100%;margin-top:20px}
+#nav a.saved::after{content:' ✦';color:var(--gold2)}
+#nav a.pulse{animation:pulse 1s ease 3}
+@keyframes pulse{50%{color:#fff;text-shadow:0 0 14px var(--gold2)}}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:12px 22px;border-radius:30px;font-weight:700;opacity:0;transition:opacity .4s;z-index:30;pointer-events:none}
+#toast.show{opacity:1}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px;text-align:left}
+.tbl th{color:var(--gold)}
+.brand{cursor:pointer}
+.modal .box ul{padding-left:20px}
+.m-hero{text-align:center;margin-bottom:28px}
+.m-ico{width:96px;height:96px;margin:14px auto 14px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px #c9a84c66;color:var(--gold);background:radial-gradient(circle at 35% 25%,#2a2a2a,#0d0d0d)}
+.m-ico svg{width:56px;height:56px}
+.m-kick{letter-spacing:4px;color:var(--muted);font-size:13px}
+.m-title{font-family:Georgia,serif;color:var(--gold2);font-weight:400;font-size:40px;margin:6px 0;text-transform:uppercase}
+.m-sub{color:var(--muted);max-width:620px;margin:0 auto;line-height:1.6}
+.intro{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:22px}
+.intro h3{margin:0 0 12px;font-size:15px;text-transform:uppercase;color:var(--gold);letter-spacing:.5px;font-weight:400}
+.intro p{line-height:1.7;margin:0 0 10px}
+.pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:22px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.pill-top{display:flex;justify-content:space-between;align-items:center}
+.pl{color:var(--gold);font-size:12px;letter-spacing:1px}
+.pn{border:1px solid var(--gold);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--gold2)}
+.pill h3{font-size:16px;text-transform:uppercase;font-weight:400;margin:10px 0 6px}
+.idea{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 6px}
+details{border-top:1px solid #2a2418;padding:8px 0;font-size:14px}
+details summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary svg{width:18px;height:18px;color:var(--gold);flex:none}
+details p{color:var(--muted);line-height:1.6;margin:8px 0 0 26px;font-size:13px}
+details.more summary{color:var(--gold);font-size:13px}
+details.more p{margin-left:0}
+.rbox{background:#0c0a06;border:1px solid #3a3020;border-radius:8px;padding:8px 12px;margin:8px 0}
+.rbox-t{color:var(--gold);font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+.rbox details{padding:4px 0;border-top:none}
+.rbox details summary{font-size:13px}
+.mission{margin-top:24px;border:1px solid var(--gold);border-radius:12px;padding:22px;background:linear-gradient(135deg,#1c1608,#0f0d08)}
+.mission h3{margin:0;font-size:15px;text-transform:uppercase;font-weight:400;letter-spacing:.5px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 24px;margin:16px 0}
+.mi{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
+.mi input{margin-top:3px;accent-color:var(--gold);width:16px;height:16px;flex:none}
+.mi small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.gbtn{width:auto;padding:12px 22px;text-transform:uppercase;letter-spacing:.5px;font-size:13px}
+.gbtn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.instr{max-width:760px;margin:36px auto 0;padding-top:18px;border-top:1px solid #2a2418;color:#8f8674;font-size:11.5px;line-height:1.65}
+.instr h4{margin:0 0 8px;font-size:11px;letter-spacing:1.5px;font-weight:400;color:var(--gold)}
+.instr p{margin:0 0 8px}
+nav a.active{color:var(--gold2);border-bottom:1px solid var(--gold2);padding-bottom:4px}
+.hero{text-align:center;padding:24px 0 6px}
+.kicker{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:12px;letter-spacing:2px;padding:6px 16px;border-radius:20px}
+.h1{font-family:Georgia,serif;color:var(--gold2);font-size:46px;margin:22px 0 14px;font-weight:700;line-height:1.15}
+.lead{color:var(--muted);max-width:640px;margin:0 auto;line-height:1.7;font-size:17px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:40px 0 28px}
+.rule{background:linear-gradient(160deg,#171510,#0e0d0a);border:1px solid var(--line);border-radius:14px;padding:22px}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:1.5px;padding:4px 10px;border-radius:14px}
+.rule h3{font-family:Georgia,serif;font-weight:400;color:var(--text);font-size:21px;margin:14px 0 8px}
+.rule p{color:var(--muted);line-height:1.65;font-size:14px;margin:0}
+.contract{border:1px solid var(--gold);border-radius:14px;padding:24px;background:linear-gradient(135deg,#1c1608,#0f0d08);display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.ctitle{width:100%;color:var(--gold2);letter-spacing:1px;font-size:14px}
+.crow{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;width:100%}
+.cbox{display:flex;gap:12px;align-items:flex-start;max-width:540px;font-size:16px;line-height:1.5;cursor:pointer}
+.cbox input{accent-color:var(--gold);width:20px;height:20px;margin-top:2px;flex:none}
+.cta{width:auto;padding:16px 26px;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:#000;font-weight:800}
+.orb.locked{opacity:.5;filter:grayscale(.7);cursor:not-allowed}
+.orb.locked:hover{transform:none}
+.orb::after{content:attr(data-tip);position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);width:250px;background:#111;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;line-height:1.5;text-align:left;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;white-space:normal;box-shadow:0 8px 24px #000a}
+.orb:hover::after{opacity:1}
+#lockmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(12,12,12,.8);border:1px solid var(--gold);color:var(--text);padding:16px 24px;border-radius:14px;font-size:16px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;z-index:25;max-width:86vw;line-height:1.5}
+#lockmsg.show{opacity:1}
+#lockmsg b{color:var(--gold2)}
+.tmod{display:block;color:var(--gold);font-size:11px;letter-spacing:1px;margin-bottom:3px}
+.sel{background:#0d0d0d;color:var(--text);border:1px solid var(--gold);border-radius:8px;padding:11px 14px;font-size:15px;min-width:min(380px,100%);margin-top:16px;font-family:inherit}
+.hoy-top{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin-bottom:24px}
+.kicker-s{color:var(--gold);letter-spacing:1.5px;font-size:12px}
+.hoy-h{font-size:44px;margin:12px 0 0;text-align:left;font-weight:700}
+.metrics{border:1px solid var(--gold);border-radius:14px;padding:20px 22px;background:var(--panel)}
+.metrics small{color:var(--gold);letter-spacing:1px;font-size:13px}
+.big{font-family:Georgia,serif;color:var(--gold2);font-size:34px;margin-top:4px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--gold);font-size:13px;letter-spacing:.5px;margin-top:18px}
+.badge{border:1px solid var(--gold);border-radius:12px;padding:2px 10px;font-size:12px;color:var(--gold2)}
+.task{display:flex;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid #2a2418;font-size:15px;cursor:pointer}
+.task:last-of-type{border-bottom:none}
+.task input{accent-color:var(--gold);width:20px;height:20px;flex:none}
+.task.done span{opacity:.55;text-decoration:line-through}
+.night textarea{width:100%;background:#0a0a0a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:inherit;font-size:15px;resize:vertical;margin-top:12px}
+.night textarea:focus{outline:none;border-color:var(--gold)}
+.right{display:flex;justify-content:flex-end;margin-top:14px}
+@media(max-width:700px){.h1{font-size:32px}.hoy-top{grid-template-columns:1fr}.hoy-h{font-size:34px}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,160px);gap:22px}.orb{width:160px;height:160px}.orb h3{font-size:16px}.orb .num{top:18px;right:18px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" data-go="bienvenida">Mi Nuevo Yo</div>
+  <nav id="nav" class="hidden">
+    <a id="nav-bienvenida">Bienvenida</a>
+    <a data-go="today">Hoy</a>
+    <a data-go="account">Mi Cuenta</a>
+    <a id="logout">Salir</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- INICIAR SESIÓN -->
+  <section id="v-login" class="card hidden">
+    <h2 class="gold center">Iniciar sesión</h2>
+    <form id="f-login">
+      <input type="email" name="email" placeholder="Correo electrónico" required>
+      <input type="password" name="pw" placeholder="Contraseña" required>
+      <button class="btn">Entrar</button>
+    </form>
+    <p class="center"><span class="link" data-go="recover">¿Olvidaste tu contraseña?</span></p>
+    <p class="center">¿No tienes cuenta? <span class="link" data-go="register">Regístrate</span></p>
+    <div id="m-login" class="msg hidden"></div>
+  </section>
+
+  <!-- REGISTRO -->
+  <section id="v-register" class="card hidden">
+    <h2 class="gold center">Crear cuenta</h2>
+    <form id="f-register">
+      <input type="text" name="name" placeholder="Nombre" required>
+      <input type="email" name="email" placeholder="Correo electrónico (para recuperar tu contraseña)" required>
+      <input type="password" name="pw" placeholder="Contraseña (mínimo 6 caracteres)" minlength="6" required>
+      <div class="radios">
+        <label><input type="radio" name="gender" value="Hombre" required> Hombre</label>
+        <label><input type="radio" name="gender" value="Mujer"> Mujer</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" name="terms" id="terms-cb" required>
+        <span>Acepto los <span class="link" data-modal="terms" data-accept>Términos y Condiciones</span></span>
+      </div>
+      <div class="check"><input type="checkbox" name="age18" required><span>Confirmo que tengo 18 años o más</span></div>
+      <div class="check"><input type="checkbox" name="panel" required><span>Acepto que el responsable pueda ver mi progreso dentro de la herramienta (sección 5 de los términos)</span></div>
+      <button class="btn">Crear cuenta</button>
+    </form>
+    <p class="center">¿Ya tienes cuenta? <span class="link" data-go="login">Inicia sesión</span></p>
+    <div id="m-register" class="msg hidden"></div>
+  </section>
+
+  <!-- RECUPERAR CONTRASEÑA -->
+  <section id="v-recover" class="card hidden">
+    <h2 class="gold center">Recuperar contraseña</h2>
+    <div id="rec1">
+      <form id="f-rec1">
+        <input type="email" name="email" placeholder="Correo con el que te registraste" required>
+        <button class="btn">Enviar código</button>
+      </form>
+    </div>
+    <div id="rec2" class="hidden">
+      <form id="f-rec2">
+        <input type="text" name="code" placeholder="Código de 6 dígitos" maxlength="6" required>
+        <input type="password" name="npw" placeholder="Nueva contraseña (mínimo 6 caracteres)" minlength="6" required>
+        <button class="btn">Cambiar contraseña</button>
+      </form>
+    </div>
+    <p class="center"><span class="link" data-go="login">Volver a iniciar sesión</span></p>
+    <div id="m-rec" class="msg hidden"></div>
+  </section>
+
+  <section id="v-bienvenida" class="wide hidden">
+    <div class="hero">
+      <span class="kicker">MANIFIESTO DE INICIO</span>
+      <h1 class="h1">No estás roto. Estás desordenado.</h1>
+      <p class="lead">Esta plataforma no es un curso para acumular teoría; es un sistema de choque para reconstruir tu espíritu, tu mente, tu cuerpo, tus relaciones y tus finanzas paso a paso.</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><span class="tag">REGLA 01</span><h3>Respeta el Orden</h3><p>No saltes a buscar soluciones financieras (Módulo 06) sin haber calmado tu mente y dominado tus hábitos diarios (Módulos 01 al 03). El orden de los factores sí altera tu resultado.</p></div>
+      <div class="rule"><span class="tag">REGLA 02</span><h3>Acción Sobre Teoría</h3><p>Leer sin ejecutar no cambia tu cuenta bancaria ni tu estado de ánimo. Cada módulo contiene un reto práctico de 7 días diseñado para aplicarse en el mundo real.</p></div>
+      <div class="rule"><span class="tag">REGLA 03</span><h3>Compromiso Diario</h3><p>La pestaña "Hoy" será tu espejo de verdad. Entra cada noche, evalúa tu día con honestidad y marca tus misiones cumplidas sin negociar con la pereza.</p></div>
+    </div>
+    <div class="contract">
+      <div class="ctitle">TU COMPROMISO INNEGOCIABLE</div>
+      <div class="crow">
+        <label class="cbox"><input type="checkbox" id="compromiso"><span>Acepto asumir el 100% de responsabilidad sobre mi proceso, dejar las excusas y cumplir mis misiones diarias.</span></label>
+        <button class="btn cta" id="cta" disabled>COMENZAR MI TRANSFORMACIÓN (IR AL MÓDULO 01) →</button>
+      </div>
+    </div>
+    <p class="center" style="margin-top:22px"><span class="link" id="rewelcome">✦ Volver a leer mi mensaje de bienvenida</span></p>
+    <div class="instr">
+      <h4>CÓMO FUNCIONA MI NUEVO YO</h4>
+      <p>1. Módulos. La plataforma tiene 6 módulos. Cada uno incluye una introducción, tres pilares con sus principios y un reto práctico de 7 días.</p>
+      <p>2. Acceso. Los 6 módulos están visibles desde el inicio. Para habilitar el siguiente, abre el anterior: al abrir el Módulo 01 se habilita el 02, al abrir el 02 se habilita el 03, y así hasta el 06. Avanzas a tu ritmo.</p>
+      <p>3. Hoy. Es tu espacio de ejecución diaria. Muestra las acciones de tus módulos activos, es decir, los habilitados que aún no has completado. Con un módulo verás sus cuatro acciones; con dos verás dos de cada uno; con tres o más, las acciones se reparten y rotan cada día para que todos avancen.</p>
+      <p>4. Cerrar el día. Marca las acciones al 100%, escribe tu mayor victoria o aprendizaje y pulsa "Cerrar día y sumar racha". Cada día cerrado suma un día al reto de cada módulo que apareció en Hoy.</p>
+      <p>5. Completar un módulo. Al acumular 7 días cerrados, el módulo queda completado y se conserva para siempre.</p>
+      <p>6. Racha. Cada día cerrado suma a tu racha. Si pasa un día sin cerrar tu Hoy, la racha se reinicia, pero tu avance en los módulos no se pierde. Vuelve el mismo día que faltaste y retomas.</p>
+      <p>7. Honestidad. Marca solo lo que realmente hiciste. El sistema funciona únicamente con registros reales.</p>
+      <p>Esta plataforma es educativa y de organización personal. No sustituye la atención médica, psicológica ni la asesoría financiera profesional.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULOS -->
+  <section id="v-home" class="hidden">
+    <h2 class="gold center">Tus módulos, <span id="wname"></span></h2>
+    <p class="center muted" id="hracha"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- MÓDULO -->
+  <section id="v-module" class="wide hidden"></section>
+
+  <!-- HOY -->
+  <section id="v-today" class="wide hidden"></section>
+
+  <!-- MI CUENTA -->
+  <section id="v-account" class="wide hidden"></section>
+
+  <!-- PANEL DE DESARROLLADOR (#panel) -->
+  <section id="v-panel" class="wide hidden"></section>
+
+</main>
+
+<footer>
+  <a data-modal="terms">Términos y Condiciones</a>
+  <a data-modal="privacy">Aviso de Privacidad</a>
+  <br><br>
+  © 2026 Mi Nuevo Yo. Todos los derechos reservados
+</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <div id="mtitle"></div>
+    <div id="mbody"></div>
+    <button class="btn hidden" id="maccept">He leído y acepto</button>
+    <button class="btn" id="mclose">Cerrar (Esc)</button>
+  </div>
+</div>
+
+<div id="welcome" class="hidden">
+  <div class="wbox" id="wbox">
+    <div class="wbadge">✦ MENSAJE ESPECIAL PARA TI ✦</div>
+    <h2 class="wtitle">Bienvenido a tu nuevo comienzo</h2>
+    <div class="wtext">
+      <p>Este mensaje lo estás recibiendo de una persona que estuvo exactamente en tu lugar, en el hueco en el que te encuentras en este momento, y logró salir. Quiero que respires profundamente. Felicidades por llegar aquí. Te damos la más sincera bienvenida y esperamos que muy pronto estés en la situación que quieres estar…</p>
+      <p>Es importante que sepas que a partir de este momento tu vida va a cambiar. Has llegado aquí por una razón: necesitas hacer las cosas diferentes para cambiar tu situación. Muchas veces creemos que haciendo las mismas cosas vamos a obtener resultados diferentes, y ese es un error. Pero has tomado una gran decisión al llegar hasta aquí. A partir de ahora vas a avanzar paso a paso, <b>un día a la vez.</b></p>
+    </div>
+    <button class="btn" id="wclose">Entendido, guardar en Bienvenida</button>
+  </div>
+</div>
+<div id="lockmsg"></div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const DB = 'mny_users', SES = 'mny_session';
+let users = JSON.parse(localStorage.getItem(DB) || '{}');
+let cur = localStorage.getItem(SES);
+let view = 'login', arg = null, recEmail = '', recStep = 1;
+
+const M = [
+ {id:'m1',n:'01',t:'Despertar',s:'✦',d:'El primer paso es tomar conciencia de quién eres y hacia dónde quieres ir. Cada mañana es una oportunidad para empezar de nuevo con intención.',p:['Escribe tres cosas por las que estás agradecido al despertar','Visualiza tu día ideal durante cinco minutos','Evita revisar el celular durante la primera hora']},
+ {id:'m2',n:'02',t:'Mentalidad',s:'❖',d:'Tus pensamientos moldean tus decisiones. Aprender a reconocer y transformar las creencias limitantes abre espacio para el crecimiento real.',p:['Identifica un pensamiento limitante y reformúlalo','Lee diez páginas de un libro de desarrollo personal','Anota un error de hoy y lo que aprendiste de él']},
+ {id:'m3',n:'03',t:'Hábitos de Poder',s:'☾',d:'Los resultados no vienen de la motivación, sino de la disciplina repetida. Construye hábitos pequeños que se sostengan en el tiempo.',p:['Completa tu tarea más importante antes del mediodía','Cumple una rutina de treinta minutos sin excusas','Registra en qué gastaste tu dinero hoy']},
+ {id:'m4',n:'04',t:'Cuerpo y Vitalidad',s:'❀',d:'Tu cuerpo es el vehículo de tu proyecto de vida. Energía, descanso y movimiento son la base de un rendimiento sostenido.',p:['Toma dos litros de agua durante el día','Camina o entrena al menos treinta minutos','Apaga las pantallas treinta minutos antes de dormir']},
+ {id:'m5',n:'05',t:'Propósito Elevado',s:'♛',d:'Una vida con dirección nace de metas claras y de acciones alineadas con lo que realmente valoras.',p:['Escribe tu meta principal para el próximo año','Da un paso concreto hacia esa meta hoy','Ayuda a alguien sin esperar nada a cambio']},
+ {id:'m6',n:'06',t:'Trascendencia',s:'∞',d:'Más allá de los logros está la paz interior, el perdón y el legado que dejas en los demás.',p:['Medita o guarda silencio durante diez minutos','Perdona algo pendiente, aunque sea en tu corazón','Reflexiona qué legado quieres dejar']}
+];
+const ICONS = {
+m1: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32Q32 14 56 32Q32 50 8 32Z"/><circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="3"/><path d="M32 4V12M32 52V60M4 32H12M52 32H60M12 12L17.5 17.5M46.5 46.5L52 52M52 12L46.5 17.5M17.5 46.5L12 52"/></svg>`,
+m2: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 12C27 7 18 8 15 15C9 16 7 24 11 29C8 34 9 42 15 45C17 52 25 55 31 51L32 53L33 51C39 55 47 52 49 45C55 42 56 34 53 29C57 24 55 16 49 15C46 8 37 7 32 12Z"/><path d="M32 12V53M22 22C26 24 27 28 25 31M42 22C38 24 37 28 39 31M20 40C24 38 27 40 28 43M44 40C40 38 37 40 36 43"/></svg>`,
+m3: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 8A24 24 0 1 0 56 44A19 19 0 0 1 34 8Z"/><path d="M44 22C49 28 50 34 47 40C45 44 40 44 39 40C38 36 42 34 42 30C44 30 44 27 44 22Z"/></svg>`,
+m4: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 50C26 42 24 32 32 22C40 32 38 42 32 50Z"/><path d="M30 48C18 46 12 38 12 28C22 30 28 38 30 48Z"/><path d="M34 48C46 46 52 38 52 28C42 30 36 38 34 48Z"/><path d="M8 54H56M32 6L35 10L32 14L29 10Z M22 15L24 18L22 21L20 18Z M42 15L44 18L42 21L40 18Z"/></svg>`,
+m5: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30L19 17L28 26L32 13L36 26L45 17L50 30Z"/><path d="M14 30H50M22 36H42M18 42H46M12 48H52M12 54H52"/></svg>`,
+m6: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C24 22 10 22 10 32C10 42 24 42 32 32C40 22 54 22 54 32C54 42 40 42 32 32Z"/><path d="M50 6L51.5 10L55.5 11.5L51.5 13L50 17L48.5 13L44.5 11.5L48.5 10Z M12 48L13 51L16 52L13 53L12 56L11 53L8 52L11 51Z"/></svg>`
+};
+const SI = {circle:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>', link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>', pray:'<path d="M12 3v6M9 6l3 3 3-3"/><path d="M7 21c0-5 2-8 5-10 3 2 5 5 5 10"/>', heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>', shield:'<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/>', q:'<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V15"/><path d="M12 18.5v.5"/>', check:'<path d="M4 12l5 5L20 6"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bubble:'<path d="M4 5h16v11H9l-5 4z"/>', scale:'<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/>', cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', book:'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>', bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', alarm:'<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2 2M5 4l2.5 2M19 4l-2.5 2"/>', box:'<rect x="4" y="6" width="16" height="13" rx="2"/><path d="M4 11h16"/>', lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>', food:'<path d="M8 3v4M11 3v4M5 3v4a3 3 0 0 0 3 3v11M16 3c-2 1-2 5 0 6v12"/>', slash:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>', moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>', users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M18 15c2 .5 3 2 3 4"/>', star:'<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.5 7.1 19.2 8 13.7 4 9.8 9.5 9 12 4z"/>', send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'};
+const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
+const M1 = {
+ sub: 'Silencia el ruido, suelta la ansiedad y recupera tu centro antes de reconstruir tu vida.',
+ mt: 'Misión de acción: reto de 7 días — el protocolo de anclaje',
+ intro: { t: 'Introducción: El golpe de realidad', p: [
+   `Cuando estás atravesando una mala racha, tu mayor enemigo no es tu cuenta bancaria, ni las personas que te fallaron, ni tu situación actual. <b>Tu mayor enemigo es el ruido en tu propia cabeza.</b>`,
+   `El miedo al futuro y la culpa por el pasado te mantienen paralizado. Intentar tomar decisiones de negocios, mejorar tus relaciones o cambiar tus hábitos desde la desesperación es como intentar construir un edificio sobre arena movediza: todo se vuelve a caer.`,
+   `Antes de correr, necesitas detenerte. Antes de pelear hacia afuera, necesitas ganar la paz por dentro. En este primer módulo vas a cortar la ansiedad, soltar lo que no puedes controlar y anclarte a una base espiritual inamovible.`] },
+ pillars: [
+  { t: 'Rendición y silencio', idea: `No puedes escuchar tu propósito ni la guía de Dios si vives rodeado de ruido y desesperación.`,
+    body: `La ansiedad nace de querer controlar resultados que no están en tus manos hoy. Cuando estás en el hueco, buscas respuestas afuera: revisas el teléfono cada cinco minutos, buscas aprobación o te comparas con los demás. Eso solo alimenta tu angustia.`,
+    items: [
+     { t: 'Acepta tu punto de partida', ic: 'circle', d: `Negar dónde estás te roba energía. Mirar tu realidad de frente, sin drama, es el primer paso para cambiarla.` },
+     { t: 'Suelta el control', ic: 'link', d: `Haz tu parte al 100% y entrega el resultado a Dios. Preocuparte no suma ni un centavo a tu cuenta ni resuelve un problema; solo te enferma.` },
+     { t: 'Practica el silencio (15 min/día)', ic: 'mute', d: `Necesitas al menos 15 minutos al día sin pantallas, sin música y sin opiniones ajenas para que tu mente se asiente.` }] },
+  { t: 'Conexión directa y gratitud radical', idea: `La fe real no es pedir desde la carencia, sino agradecer con certeza en medio de la tormenta.`,
+    body: `Muchos solo hablan con Dios cuando están desesperados, pidiendo milagros rápidos para salir del apuro. Pero la verdadera transformación ocurre cuando cambias tu postura: pasas de quejarte por lo que te falta a agradecer por lo que tienes hoy, incluso cuando el panorama se ve oscuro.`,
+    items: [
+     { t: 'Oración honesta, sin poses', ic: 'pray', d: `Habla con Dios con tus propias palabras, sin libretos. Expón tus miedos, pide sabiduría para tomar buenas decisiones y fortaleza para soportar el proceso.` },
+     { t: 'Gratitud en lo mínimo', ic: 'heart', d: `Si hoy tienes vida, salud y la capacidad de empezar de cero, ya tienes más que suficiente para reconstruirlo todo.` },
+     { t: 'Blindaje matutino', ic: 'shield', d: `Tu estado espiritual al despertar define tu día. Nunca dejes que las noticias o las redes sociales entren a tu mente antes que tu momento de conexión espiritual.` }] },
+  { t: 'Propósito y certeza en el proceso', idea: `Esta mala racha no vino a destruirte; vino a formarte para el nivel que estás pidiendo.`,
+    body: `Todo hombre o mujer que hoy admiramos pasó por un desierto donde parecía que nada avanzaba. El desierto no es un castigo; es un filtro. Sirve para limpiar tu carácter, quitar la arrogancia y enseñarte a depender de principios sólidos y no de golpes de suerte.`,
+    items: [
+     { t: 'Cambia la pregunta', ic: 'q', d: `Deja de preguntar "¿Por qué me pasa esto a mí?" y empieza a preguntar "¿Qué tengo que aprender y fortalecer aquí?".` },
+     { t: 'Fe con obras', ic: 'check', d: `Tener certeza no significa quedarte sentado esperando. Significa caminar con paz sabiendo que cada paso disciplinado que das hoy está preparando tu salida.` },
+     { t: 'Visión a largo plazo', ic: 'clock', d: `Estás construyendo una versión de ti que no vuelva a caer por las mismas debilidades.` }] }
+ ],
+ mision: [
+  { t: '1. Cero pantallas al despertar (20 min)', d: `Durante los primeros 20 minutos del día, no toques el celular (ni mensajes, ni redes, ni noticias).` },
+  { t: '2. 10 minutos de silencio y oración', d: `Siéntate en silencio, respira profundo, entrega tus preocupaciones del día a Dios y pide claridad para actuar.` },
+  { t: '3. Bitácora de 3 gratitudes', d: `Escribe en una libreta 3 cosas reales por las que estás agradecido hoy, sin importar lo difícil que sea tu semana.` },]
+};
+Object.assign(M[0], M1);
+const M2 = {
+ sub: `Mata el victimismo, asume el control total de tus resultados y reprograma tu identidad.`,
+ mt: `Misión de acción: reto de 7 días — el protocolo de reprogramación`,
+ intro: { t: 'Introducción: El golpe de realidad', p: [
+   `Nadie va a venir a salvarte. Mientras sigas culpando a la economía, a tu familia, a tu pasado o a la mala suerte por el lugar en el que estás, le estás entregando el volante de tu vida a factores que no controlas.`,
+   `Una mala racha no se sostiene por falta de oportunidades; se sostiene por una mentalidad débil que busca comodidad y excusas cada vez que aparece un obstáculo.`,
+   `En el módulo anterior silenciaste el ruido externo. Ahora vas a cambiar el sistema operativo de tu mente. Si no cambias la forma en que piensas y te hablas a ti mismo, cualquier avance que logres será temporal y volverás al mismo hueco.`] },
+ pillars: [
+  { t: 'Muerte al victimismo', idea: `No eres culpable de todo lo que te pasó, pero sí eres 100% responsable de lo que haces a partir de hoy.`,
+    body: `El victimismo es una trampa cómoda: te da la razón frente a los demás, pero te quita todo el poder para cambiar tu realidad. En el momento en que dejas de señalar culpables y dices "esto depende de mí", recuperas la fuerza para construir una salida.`,
+    items: [
+     { t: 'Cero quejas', ic: 'bubble', d: `Quejarse no resuelve problemas, solo entrena a tu cerebro para enfocarse en la impotencia y drenar tu energía.` },
+     { t: 'De problema a solución', ic: 'link', d: `Ante cualquier golpe, corta el lamento en menos de cinco minutos y hazte una sola pregunta: "¿Cuál es el siguiente movimiento bajo mi control?".` },
+     { t: 'Dueño de tus decisiones', ic: 'scale', d: `Acepta que tus hábitos y elecciones pasadas te trajeron hasta aquí; eso significa que tus decisiones nuevas pueden sacarte de aquí.` }] },
+  { t: 'Auditoría mental y dieta de información', idea: `Tu mente se convierte exactamente en aquello con lo que la alimentas todos los días.`,
+    body: `Es imposible construir una mentalidad ganadora mientras consumes horas de contenido basura, noticias negativas, entretenimiento vacío y conversaciones de gente mediocre. Tu entorno digital y mental está programando tus estándares sin que te des cuenta.`,
+    items: [
+     { t: 'Cortar la intoxicación digital', ic: 'cal', d: `Elimina de tus redes todo contenido que alimente la envidia, la distracción, el morbo o el pesimismo.` },
+     { t: 'Vigila tu diálogo interno', ic: 'heart', d: `Háblate con respeto y exigencia. Si te repites "no puedo" o "siempre me sale todo mal", tu cerebro buscará pruebas para darte la razón.` },
+     { t: 'Alimenta tu mente con referentes', ic: 'book', d: `Sustituye el ruido por libros, podcasts y mentores que ya hayan construido los resultados que tú buscas.` }] },
+  { t: 'Construcción de la nueva identidad', idea: `No obtienes lo que deseas; obtienes lo que eres.`,
+    body: `La mayoría intenta cambiar sus resultados sin cambiar quiénes son. Quieren tener disciplina, dinero o respeto, pero siguen actuando, pensando y reaccionando como su versión antigua. Para salir del hueco, tienes que matar a tu "yo" anterior antes de que los resultados aparezcan.`,
+    items: [
+     { t: 'Actúa desde tu nuevo estándar', ic: 'q', d: `Pregúntate antes de cada decisión: "¿Cómo actuaría, cómo hablaría y qué haría hoy la versión de mí que ya superó esto?".` },
+     { t: 'Incomodidad voluntaria', ic: 'bolt', d: `Tu mente antigua busca lo fácil. Entrénala haciendo lo que dijiste que ibas a hacer, especialmente cuando no tienes ganas.` },
+     { t: 'Coherencia diaria', ic: 'clock', d: `Tu nueva identidad no se construye con grandes discursos, sino con pequeñas acciones repetidas cuando nadie te está mirando.` }] }
+ ],
+ mision: [
+  { t: '1. Dieta cero quejas', d: `Si te sorprendes quejándote o culpando a alguien en voz alta, detente de inmediato y reformula la frase en términos de acción.` },
+  { t: '2. Limpieza de redes (Día 1)', d: `Deja de seguir al menos 20 cuentas que no aportan valor, disciplina o crecimiento a tu mente.` },
+  { t: '3. 30 min de input de alto valor', d: `Consume diariamente media hora de lectura o audio enfocado en mentalidad y superación (cero entretenimiento vacío).` }]
+};
+Object.assign(M[1], M2);
+const M3 = {
+ sub: `Domina tu día desde la primera hora, elimina la procrastinación y cumple tu propia palabra.`,
+ mt: `Misión de acción: reto de 7 días — el protocolo de disciplina innegociable`,
+ intro: { t: 'Introducción: El golpe de realidad', p: [
+   `La motivación es una trampa. Si esperas a "tener ganas" para trabajar, entrenar o resolver tus problemas, vas a quedarte estancado toda tu vida. La motivación viene y va según tu estado de ánimo; los hábitos son los que te sostienen cuando el día se pone difícil.`,
+   `Cuando estás en una mala racha, el desorden diario alimenta tu ansiedad. Te levantas sin rumbo, reaccionas a lo que pasa en el teléfono y terminas el día agotado pero sin haber avanzado un milímetro.`,
+   `En los módulos anteriores blindaste tu espíritu y reprogramaste tu mente. Ahora vas a traducir esa mentalidad en ejecución diaria implacable. Tu vida no cambia por lo que haces un día inspirado, sino por lo que repites cada mañana sin negociar.`] },
+ pillars: [
+  { t: 'Ganar la mañana', idea: `Quien gana la primera hora de su día, gana la guerra contra el caos y la improvisación.`,
+    body: `La forma en que empiezas el día dicta tu nivel de enfoque, energía y autocontrol durante las siguientes 16 horas. Si arrancas presionando el botón de posponer alarma y revisando problemas ajenos en redes sociales, ya empezaste el día perdiendo.`,
+    items: [
+     { t: 'Levántate a la primera alarma', ic: 'alarm', d: `Negociar cinco minutos más en la cama es entrenar a tu cerebro para rendirse ante el primer esfuerzo del día.` },
+     { t: 'Orden inmediato (cama, agua, activar)', ic: 'box', d: `Tiende tu cama, hidrátate y activa tu cuerpo en los primeros 15 minutos. Un entorno ordenado calma una mente ansiosa.` },
+     { t: 'Cero modo reactivo (sin pantallas)', ic: 'mute', d: `No revises mensajes, correos ni redes hasta haber completado tu ritual personal de arranque. Tú decides tus prioridades, no las notificaciones.` }] },
+  { t: 'Palabra inquebrantable', idea: `La falta de autoestima nace de fallarte a ti mismo todos los días en las cosas pequeñas.`,
+    body: `No confías en ti porque sabes que cuando te prometes algo —empezar un proyecto, dejar un vicio, ahorrar o estudiar— no lo cumples. La disciplina no es castigo; es la prueba de respeto propio más alta que existe.`,
+    items: [
+     { t: 'Promesas no negociables', ic: 'lock', d: `Empieza con 3 compromisos diarios tan sencillos que no tengas excusa para fallar, y cúmplelos pase lo que pase.` },
+     { t: 'Cero excusas climáticas o emocionales', ic: 'check', d: `No importa si llueve, si estás cansado o si tuviste un mal día; la regla se cumple igual.` },
+     { t: 'Construye tu racha', ic: 'check', d: `Cada día que cumples tu palabra depositas un ladrillo de confianza en tu nueva identidad. No rompas la cadena.` }] },
+  { t: 'Enfoque monotarea', idea: `Estar ocupado todo el día no es lo mismo que avanzar hacia tu libertad.`,
+    body: `La procrastinación se disfraza de tareas fáciles. Te pasas el día respondiendo mensajes, ordenando papeles o viendo tutoriales para evitar hacer esa única tarea difícil que realmente movería la aguja de tu situación actual.`,
+    items: [
+     { t: 'Come el sapo primero', ic: 'q', d: `Identifica la tarea más incómoda o importante de tu día y ejecútala a primera hora, antes de abrir distracciones.` },
+     { t: 'Bloques de enfoque profundo', ic: 'cal', d: `Trabaja 60 minutos seguidos en una sola cosa, con el teléfono en modo avión o en otra habitación.` },
+     { t: 'Planificación nocturna', ic: 'clock', d: `Nunca te vayas a dormir sin dejar anotadas las 3 prioridades exactas que vas a ejecutar al día siguiente.` }] }
+ ],
+ mision: [
+  { t: '1. Hora fija de despertar (sin posponer)', d: `Define una hora exacta para levantarte los 7 días y sal de la cama al primer sonido de la alarma, sin posponer.` },
+  { t: '2. Bloque de 60 min sin distracciones', d: `Dedica una hora diaria en modo avión exclusivamente a avanzar en tu prioridad principal (trabajo, estudio o proyecto).` },
+  { t: '3. Lista de 3 no negociables', d: `Escribe cada noche las 3 tareas obligatorias del día siguiente y no te acuestes hasta tacharlas todas.` }]
+};
+Object.assign(M[2], M3);
+const M4 = {
+ sub: `Usa tu físico como el motor químico de tu claridad mental, energía y resistencia ante la presión.`,
+ mt: `Misión de acción: reto de 7 días — el protocolo de energía vital`,
+ intro: { t: 'Introducción: El golpe de realidad', p: [
+   `No puedes tener una mente de acero viviendo dentro de un cuerpo descuidado, débil e intoxicado. Cuando estás atravesando una mala racha, la depresión y el estrés se alojan directamente en tu fisiología: te sientes pesado, sin aire, con niebla mental y sin energía para pelear por tus metas.`,
+   `La mayoría espera sentirse bien para empezar a entrenar o comer sano. Es exactamente al revés: entrenas y cuidas tu cuerpo para obligar a tu cerebro a producir la química que te saca del hoyo.`,
+   `Tu cuerpo es el único vehículo que tienes para ejecutar tus planes. Si no lo respetas ni lo fortaleces, te quedarás sin gasolina a mitad del camino.`] },
+ pillars: [
+  { t: 'Movimiento diario & rutina', idea: `El entrenamiento físico no es vanidad; es terapia de choque contra el estrés y la debilidad mental.`,
+    body: `No necesitas pagar un gimnasio caro ni máquinas complejas. En el suelo de tu habitación tienes todo para romper tu debilidad. Aplica esta rutina nada más levantarte: 20 minutos, sin descanso largo.`,
+    box: { t: 'Rutina de choque en casa (20 min):', items: [
+      { t: '100 Burpees (a tu ritmo, sin parar)', d: `El ejercicio rey para disparar pulsaciones y matar la pereza mental. (Si estás empezando: 5 rondas de 20 burpees).` },
+      { t: '100 Flexiones de pecho (Push-ups)', d: `Para construir fuerza real en torso y resistencia bajo fatiga. (5 rondas de 20 repeticiones; apoya rodillas si fallas, pero termina las 100).` },
+      { t: '100 Sentadillas libres (Air Squats)', d: `Espalda recta, bajando profundo para activar los músculos más grandes del cuerpo. (5 rondas de 20 repeticiones).` },
+      { t: '3 min de plancha abdominal', d: `Sostén el cuerpo firme como una tabla para blindar tu centro y tu tolerancia mental a la incomodidad.` }] },
+    items: [] },
+  { t: 'Combustible limpio', idea: `Lo que metes en tu boca define si tienes energía de alto rendimiento o fatiga crónica.`,
+    body: `En momentos difíciles es común buscar alivio rápido en azúcar, comida chatarra, alcohol o excesos. Eso solo te da un pico falso de dopamina seguido de un bajón brutal de energía y culpa.`,
+    items: [
+     { t: 'Hidratación al despertar (0.5 L agua)', ic: 'drop', d: `Bebe al menos medio litro de agua apenas salgas de la cama antes de tomar café o comer cualquier cosa.` },
+     { t: 'Comida real, cero basura', ic: 'food', d: `Prioriza proteínas, huevos, carnes, vegetales y grasas saludables. Elimina refrescos, harinas refinadas y ultraprocesados durante este proceso.` },
+     { t: 'Cero escapes químicos', ic: 'slash', d: `Corta por completo el alcohol y cualquier sustancia que nuble tu juicio. Necesitas todos tus sentidos afilados al 100% para salir de donde estás.` }] },
+  { t: 'Descanso reparador', idea: `Dormir mal te vuelve emocionalmente frágil, impulsivo e incapaz de resolver problemas complejos.`,
+    body: `Quedarte despierto hasta la madrugada viendo pantallas mientras das vueltas a tus problemas no te hace más productivo; te destruye el enfoque del día siguiente. El descanso es parte del entrenamiento.`,
+    items: [
+     { t: 'Apagón digital nocturno (45 min antes)', ic: 'q', d: `Apaga pantallas (celular, TV, laptop) al menos 45 minutos antes de dormir para que tu cerebro entre en modo descanso profundo.` },
+     { t: 'Horario sagrado de sueño fijo', ic: 'clock', d: `Acuéstate y levántate a la misma hora todos los días para regular tu reloj biológico y despertar con energía real.` },
+     { t: 'Cueva oscura y fresca', ic: 'moon', d: `Asegura un ambiente sin luces ni ruido. Un cuerpo bien recuperado resuelve en dos horas lo que una mente cansada no logra en una semana.` }] }
+ ],
+ mision: [
+  { t: '1. Completa la rutina de choque en casa', d: `Ejecuta los 100 burpees, 100 flexiones, 100 sentadillas y 3 minutos de plancha cada mañana antes de mirar el celular.` },
+  { t: '2. Cero azúcar, alcohol y ultraprocesados', d: `Mantén una alimentación limpia basada en agua y comida real durante toda la semana.` },
+  { t: '3. Desconexión 45 minutos antes de dormir', d: `Deja el teléfono fuera de tu alcance antes de acostarte para garantizar 7 a 8 horas de descanso real.` }]
+};
+Object.assign(M[3], M4);
+const M5 = {
+ sub: `Eleva tus estándares, establece límites innegociables y rodéate de un entorno que impulse tu crecimiento.`,
+ mt: `Misión de acción: reto de 7 días — el protocolo de entorno y estándares`,
+ intro: { t: 'Introducción: El golpe de realidad', p: [
+   `Dime con quién pasas tu tiempo y te diré en qué te vas a convertir. Muchas veces no estás estancado por falta de talento, sino porque intentas crecer dentro de un entorno que premia el conformismo, el drama y la mediocridad.`,
+   `Cuando empiezas a cambiar, las personas que estaban cómodas con tu versión débil van a intentar jalarte de vuelta hacia abajo. Si sigues mendigando aprobación o tolerando faltas de respeto por miedo a quedarte solo, vas a sabotear todo el trabajo que ya hiciste en tu mente y en tu cuerpo.`,
+   `Tu propósito está por encima de cualquier apego. En este módulo vas a limpiar tu círculo social, blindar tu valor propio y aprender a relacionarte desde el respeto mutuo, nunca desde la necesidad.`] },
+ pillars: [
+  { t: 'Poda de entorno', idea: `No puedes sanar ni avanzar en el mismo ambiente que te enfermó y te estancó.`,
+    body: `La lealtad mal entendida es una de las mayores causas de ruina personal. Mantener cerca a personas que se quejan todo el día, que viven de fiesta en fiesta o que celebran tus fracasos consume la energía que necesitas para reconstruir tu vida.`,
+    items: [
+     { t: 'Auditoría de tu círculo cercano', ic: 'bubble', d: `Observa a las 5 personas con las que más hablas. Si ninguna tiene los hábitos, la mentalidad o la dirección que buscas, necesitas tomar distancia hoy mismo.` },
+     { t: 'Cero explicaciones innecesarias', ic: 'card', d: `No necesitas pelear ni dar sermones para alejarte de alguien. Simplemente reduce tu disponibilidad y enfoca tu tiempo en tus metas.` },
+     { t: 'Aprende a estar solo sin sentirte vacío', ic: 'mute', d: `La soledad temporal es el precio de entrada para construir una nueva vida. Úsala para enfocarte en tu misión.` }] },
+  { t: 'Límites y valor propio', idea: `La gente te trata exactamente como tú les enseñas que pueden tratarte.`,
+    body: `Cuando estás en una mala racha, el golpe a tu autoestima puede llevarte a aceptar migajas de atención, relaciones desequilibradas o tratos injustos con tal de no sentir rechazo. El respeto de los demás empieza el día que tú mismo dejas de negociar tus principios.`,
+    items: [
+     { t: 'Aprende a decir "No" sin culpa', ic: 'lock', d: `Todo "sí" que dices por compromiso a algo que no te suma es un "no" que le estás diciendo a tu propio futuro.` },
+     { t: 'Relaciones desde la abundancia', ic: 'users', d: `Nunca busques en una pareja o en amigos el rescate emocional que solo tú debes darte. Primero construye tu centro, luego comparte tu vida.` },
+     { t: 'Observa acciones, ignora palabras', ic: 'check', d: `No te dejes llevar por promesas vacías. Evalúa a las personas por su coherencia y sus hechos sostenidos en el tiempo.` }] },
+  { t: 'Círculo de crecimiento', idea: `Si eres la persona más disciplinada y ambiciosa de tu grupo, estás en el grupo equivocado.`,
+    body: `El entorno correcto multiplica tu velocidad. Cuando te rodeas de personas que entrenan, emprenden, estudian y se exigen, lo que antes te parecía imposible se vuelve tu nuevo estándar normal.`,
+    items: [
+     { t: 'Busca mesas donde seas el aprendiz', ic: 'q', d: `Acércate a comunidades, eventos, gimnasios o espacios donde la conversación gire en torno a soluciones, proyectos y crecimiento.` },
+     { t: 'Aporta valor primero', ic: 'star', d: `No te acerques a personas exitosas solo a pedir favores. Sé útil, cumple tu palabra, demuestra ética de trabajo y el respeto llegará solo.` },
+     { t: 'Protege tu enfoque en pareja', ic: 'heart', d: `Si tienes o buscas pareja, asegúrate de que sea alguien que respete tu tiempo, tu misión y tu disciplina, no alguien que compita contra tu propósito.` }] }
+ ],
+ mision: [
+  { t: '1. Auditoría de contactos (3 fuentes de drama)', d: `Identifica 3 personas o grupos que solo aporten drama, vicios o distracciones y silencia o reduce tu contacto con ellos esta semana.` },
+  { t: '2. Practica el límite firme (di "no" sin excusas)', d: `Di "no" sin excusas ni justificaciones a cualquier invitación, favor o situación que interrumpa tu rutina o tus prioridades.` },
+  { t: '3. Conecta con un entorno de crecimiento', d: `Asiste a un espacio físico o comunidad digital enfocada en entrenamiento, negocios o desarrollo personal e inicia una conversación de valor.` }]
+};
+Object.assign(M[4], M5);
+const M6 = {
+ sub: `Domina tus números reales, instala un sistema que proteja tu capital y opera los mercados con reglas profesionales.`,
+ mt: `Misión de acción: reto de 7 días — el protocolo de orden y capital`,
+ aviso: `Contenido educativo y de organización personal. No es asesoría financiera ni de inversión. Antes de operar con dinero real, consulta a un profesional certificado.`,
+ intro: { t: 'Introducción: El golpe de realidad', p: [
+   `El dinero no desaparece; simplemente cambia de lugar. Si hoy sientes que trabajas y el dinero se evapora sin saber en qué, el problema no es cuánto ganas: es que no tienes un mapa ni un sistema.`,
+   `Además, cometer el error de saltar directamente a hacer trading en cripto o acciones para "salir rápido del hueco" sin tener orden financiero es la receta garantizada para quemar tu cuenta. El mercado no perdona la desesperación.`,
+   `En este módulo vas a aplicar una ruta exacta: primero encontrarás tu capital oculto, luego separarás tu dinero como un profesional y finalmente aprenderás cómo gestionar el riesgo en acciones y criptomonedas para construir libertad real.`] },
+ pillars: [
+  { t: 'El mapa real y corte de fugas', idea: `Las decisiones de tu vida financiera no se toman sobre tu sueldo bruto, sino sobre tu Disponible Real.`,
+    body: `La mayoría fracasa al ahorrar o invertir porque calcula porcentajes sobre un dinero que ya tiene dueño. Antes de operar un solo dólar, tienes que detener las fugas invisibles que se comen entre el 20% y el 35% de tus ingresos cada mes.`,
+    items: [
+     { t: 'Calcula tu Disponible Real', ic: 'bubble', d: `Toma tu ingreso neto, réstale lo que te cuesta trabajar (transporte, comida fuera) y todos tus compromisos fijos (alquiler, servicios, cuotas). Ese número que queda es tu única base real.` },
+     { t: 'Audita las 7 fugas silenciosas', ic: 'send', d: `Revisa tus últimos 30 días y corta de raíz suscripciones dormidas, comida improvisada por falta de plan y compras por estado de ánimo (aplica la regla de esperar 72 horas antes de comprar cualquier cosa no urgente).` },
+     { t: 'Nunca vendas lo que te da de comer', ic: 'box', d: `Si falta dinero, recorta el consumo y los lujos primero. Jamás liquides tus herramientas de trabajo, tu salud o tu capital productivo para tapar un gasto corriente.` }] },
+  { t: 'El sistema de las tres cuentas', idea: `No ahorres lo que sobra a fin de mes; reparte el mismo día que cobras y vive con lo que queda.`,
+    body: `Para que el dinero no se mezcle ni te lo gastes por impulso, divide tu flujo en tres compartimentos separados (pueden ser bancos distintos, billeteras digitales o sobres físicos).`,
+    items: [
+     { t: 'Cuenta 1: Vivir (75% - 80%)', ic: 'users', d: `Es la única cuenta que usas en el día a día. Aquí puedes gastar sin culpa dentro de tu límite, pero cuando se acaba, se acabó; jamás cruces la frontera hacia las otras cuentas.` },
+     { t: 'Cuenta 2: Estar tranquilo / Reserva', ic: 'card', d: `Tu fondo de emergencia intocable (10% a 20%). Esta reserva te libra del "sobreprecio de la urgencia" (pagar intereses, recargos o vender barato por apuro) y va antes que cualquier inversión.` },
+     { t: 'Cuenta 3: Crecer / Capital operativo', ic: 'users', d: `Cuenta de una sola dirección (10% a 20%). El dinero que entra aquí no tiene tarjeta ni se gasta; solo sale para construir activos o financiar tu cuenta de trading una vez tengas tu reserva base lista.` }] },
+  { t: 'Trading con mentalidad de sistema', idea: `El trading profesional no se trata de buscar golpes de suerte; se trata de gestionar riesgo y proteger el capital.`,
+    body: `Tanto en el mercado de criptomonedas como en la bolsa de valores (acciones y ETFs), la diferencia entre el apostador que pierde todo y el operador rentable está en sus reglas antes de abrir una posición.`,
+    items: [
+     { t: 'Opera solo con capital no comprometido', ic: 'q', d: `Jamás uses el dinero de la Cuenta 1 (Vivir) ni de la Cuenta 2 (Reserva) para hacer trading. Cuando operas con dinero comprometido, el miedo te hace cerrar en pérdida y la codicia te hace sobreapalancarte.` },
+     { t: 'Gestión de riesgo innegociable (1% - 2%)', ic: 'clock', d: `Nunca arriesgues más del 1% al 2% de tu capital total de trading en una sola operación. Usa siempre Stop Loss definido antes de entrar; tu primer trabajo no es ganar dinero, es sobrevivir para operar mañana.` },
+     { t: 'Diferencia acciones/ETFs y cripto', ic: 'box', d: `Usa acciones e índices (ETFs) para construir patrimonio sólido a mediano y largo plazo con menor volatilidad, y criptomonedas aprovechando su liquidez y ciclos con disciplina estricta, retirando ganancias periódicamente hacia activos estables o tu fondo de crecimiento.` }] }
+ ],
+ mision: [
+  { t: '1. Calcula tu Disponible Real hoy', d: `Anota en una hoja tu ingreso neto menos tus gastos fijos obligatorios y detecta una fuga silenciosa para cortarla esta semana.` },
+  { t: '2. Abre tus 3 cuentas separadas', d: `Separa físicamente o en distintas billeteras tu cuenta de Vivir, tu cuenta de Reserva y tu cuenta de Crecer.` },
+  { t: '3. Define tu plan de riesgo (máx. 2%)', d: `Antes de abrir cualquier gráfico de cripto o acciones, escribe tu porcentaje máximo de pérdida por operación (máx. 2%) y respétalo sin excepciones.` }]
+};
+Object.assign(M[5], M6);
+
+
+
+
+
+const FRASES = ['Cada día es una nueva oportunidad para ser tu mejor versión.','La disciplina es el puente entre tus metas y tus logros.','Lo que haces hoy construye la persona que serás mañana.'];
+const TERMS_HTML = `<p><b>1. Aceptación</b><br>Al usar MI NUEVO YO, aceptas estos términos. Si no estás de acuerdo, no la uses.</p>
+<p><b>2. Qué es</b><br>MI NUEVO YO es una herramienta para organizar tareas, pasos diarios y hábitos. Nace de una experiencia personal de superación y se comparte para acompañar a quien la necesite. La responsable es Danilo Mendez.</p>
+<p><b>3. No sustituye la ayuda profesional</b><br>MI NUEVO YO no ofrece terapia, asesoría psicológica, médica, financiera ni legal. Su contenido es informativo y de organización personal. Si atraviesas una crisis, busca ayuda profesional. Si estás en peligro inmediato, llama a los servicios de emergencia de tu país (en Venezuela, el 911). Si necesitas apoyo emocional, puedes llamar a la Línea de Ayuda Psicológica (LAPSI) de la Federación de Psicólogos de Venezuela, al 0424 2907338. Es gratuita y atiende a personas de cualquier edad.</p>
+<p><b>4. Uso permitido y edad mínima</b><br>Puedes usar la herramienta para tu uso personal y, si el responsable lo autoriza, para acompañar a otras personas.</p>
+<p>Debes tener al menos 18 años para crear una cuenta y usar la herramienta. Al registrarte confirmas que cumples este requisito.</p>
+<p>No puedes copiarla, redistribuirla, venderla ni usar su contenido con fines comerciales sin autorización escrita del responsable. Tampoco puedes usarla para acosar, dañar a otras personas o suplantar la identidad de alguien.</p>
+<p>Algunas secciones están dirigidas a un público específico. Cada persona ve el contenido que corresponde a su sexo indicado al ingresar.</p>
+<p><b>5. Datos y privacidad</b></p>
+<ul>
+<li>Los datos se guardan en el navegador de tu dispositivo. La herramienta no envía tus tareas a servidores del responsable. Si esto cambia en el futuro, serás notificado.</li>
+<li>Al ingresar por primera vez se pide indicar si eres hombre o mujer. Ese dato se guarda en tu dispositivo y solo se usa para mostrar el contenido correspondiente.</li>
+<li>Eres responsable de tu contraseña y de tus respaldos. Si borras el navegador o pierdes el dispositivo, los datos pueden perderse.</li>
+<li>Si usas la herramienta dentro de un grupo, quien la administre puede ver las tareas y personas de ese grupo.</li>
+<li>No solicitamos cédula ni números de cuenta bancaria. Para tu acceso pedimos correo y contraseña; la contraseña se guarda cifrada. Los aportes o siembras se hacen de forma directa.</li>
+<li>El responsable puede ver tu progreso dentro de la herramienta (módulos completados, prácticas marcadas y fecha de tu última actividad). Cuando la herramienta esté en línea, esta información podrá verla el responsable. Por eso debes aceptarlo de forma expresa al registrarte.</li>
+<li>Puedes eliminar tu cuenta en cualquier momento desde "Mi Cuenta". Al hacerlo, tus datos se borran de este dispositivo de inmediato. Si la herramienta ya está en línea y quieres que también se borren los datos guardados en su servidor, escribe a dgfinanzasp@gmail.com. Lo haremos en un plazo máximo de 15 días hábiles, salvo que la ley nos obligue a conservar algún dato.</li>
+</ul>
+<p><b>6. Contenido y propiedad intelectual</b></p>
+<ul>
+<li>El método, los textos, la estructura y el diseño de MI NUEVO YO son propiedad de Danilo Mendez y están protegidos por la legislación venezolana y los tratados internacionales de derechos de autor.</li>
+<li>Los materiales de terceros (libros, videos, citas) pertenecen a sus autores. Solo pueden incluirse con su permiso o con referencia a la fuente.</li>
+<li>Los enlaces a YouTube, Google Drive u otros sitios se rigen por sus propios términos.</li>
+</ul>
+<p><b>7. Aportes voluntarios ("siembra")</b><br>Los aportes son voluntarios. Ayudan a mantener la herramienta y a dar acceso a otras personas. No garantizan resultados específicos. No hay reembolso de los aportes.</p>
+<p><b>8. Limitación de responsabilidad</b><br>MI NUEVO YO se ofrece tal cual. Hacemos lo razonable para que funcione bien, pero no garantizamos que esté libre de errores, disponible en todo momento ni que produzca resultados determinados. No somos responsables de decisiones personales, financieras o de salud tomadas con base en su contenido, ni de pérdidas de datos en tu dispositivo, en la medida que permita la ley.</p>
+<p><b>9. Cambios</b><br>Podemos actualizar la herramienta y estos términos. Si el cambio es importante, te lo informaremos dentro de la app. Si sigues usándola después, aceptas los cambios.</p>
+<p><b>10. Suspensión</b><br>Podemos suspender el acceso a quien incumpla estos términos. Puedes dejar de usar la herramienta en cualquier momento.</p>
+<p><b>11. Ley aplicable</b><br>Estos términos se rigen por las leyes de la República Bolivariana de Venezuela. Para cualquier controversia, las partes se someten a los tribunales competentes de Valencia, estado Carabobo, Venezuela.</p>
+<p><b>12. Contacto</b><br>dgfinanzasp@gmail.com</p>`;
+const TXT = {
+ terms: ['Términos y Condiciones', TERMS_HTML],
+ privacy: ['Aviso de Privacidad', '<p>Tus datos (nombre, correo, género y progreso) se guardan en el navegador de este dispositivo mientras la aplicación funciona sin conexión.</p><p>Las contraseñas no se almacenan en texto plano. Nunca compartimos tu información con terceros. Al publicar la aplicación en línea se usará un servidor seguro y este aviso se actualizará.</p>']
+};
+
+const save = () => localStorage.setItem(DB, JSON.stringify(users));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newSalt = () => Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+const msg = (id, text, type) => { const el = $('#' + id); el.textContent = text; el.className = 'msg ' + type; };
+
+async function hashPw(pw, salt) {
+  const data = new TextEncoder().encode(salt + ':' + pw);
+  if (window.crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 5381; for (const c of data) h = ((h << 5) + h + c) >>> 0;
+  return 'fb-' + h;
+}
+
+function go(v, a) { if (location.hash === '#panel') history.replaceState(null, '', location.pathname); view = v; arg = a ?? null; render(); window.scrollTo(0, 0); }
+
+function render() {
+  if (location.hash === '#panel') {
+    ['login','register','recover','bienvenida','home','module','today','account'].forEach(v => $('#v-' + v).classList.add('hidden'));
+    $('#v-panel').classList.remove('hidden');
+    $('#nav').classList.add('hidden');
+    return renderPanel();
+  }
+  const u = cur && users[cur];
+  $('#nav').classList.toggle('hidden', !u);
+  if (!u) { if (!['register','recover'].includes(view)) view = 'login'; }
+  else if (['login','register','recover'].includes(view)) view = 'bienvenida';
+  ['login','register','recover','bienvenida','home','module','today','account','panel'].forEach(v => $('#v-' + v).classList.toggle('hidden', v !== view));
+  if (view === 'recover') { $('#rec1').classList.toggle('hidden', recStep !== 1); $('#rec2').classList.toggle('hidden', recStep !== 2); }
+  if (!u) return;
+  u.closed = u.closed || {}; u.hoy = u.hoy || {}; u.daily = u.daily || {}; u.plan = u.plan || {}; u.created = u.created || Date.now(); u.seen = u.seen || {};
+  u.last = Date.now(); save();
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.go === view || (a.id === 'nav-bienvenida' && view === 'bienvenida')));
+  if (view === 'bienvenida') renderBienvenida();
+  if (view === 'home') renderHome();
+  if (view === 'module') renderModule();
+  if (view === 'today') renderToday();
+  if (view === 'account') renderAccount();
+}
+
+const HOY_LABELS = {
+ m1: 'Módulo 01: Despertar — Protocolo de Anclaje', m2: 'Módulo 02: Mentalidad — Protocolo de Reprogramación',
+ m3: 'Módulo 03: Hábitos de Poder — Disciplina Innegociable', m4: 'Módulo 04: Cuerpo y Vitalidad — Energía Vital',
+ m5: 'Módulo 05: Propósito Elevado — Entorno y Estándares', m6: 'Módulo 06: Trascendencia — Orden y Capital'
+};
+const HOY = {
+ m1: ['Cero pantallas durante los primeros 20 minutos al despertar.', '10 minutos de silencio, respiración y oración sin distracciones.', 'Escribir 3 gratitudes reales en tu bitácora personal.', 'Mantener la calma y soltar lo que no está bajo tu control hoy.'],
+ m2: ['Dieta cero quejas: reformular cualquier lamento en acción.', 'Evitar consumo de contenido basura, morbo o noticias negativas.', '30 minutos de lectura o audio de alto valor sobre mentalidad.', 'Tomar una decisión incómoda actuando desde tu nueva identidad.'],
+ m3: ['Despertar a la hora fija al primer sonido de la alarma (sin posponer).', 'Completar 1 bloque de 60 minutos en modo avión en tu prioridad #1.', 'Ejecutar las 3 tareas no negociables anotadas anoche.', 'Dejar escrita la lista de 3 prioridades para mañana antes de dormir.'],
+ m4: ['Completar Rutina de Choque (100 burpees, 100 flexiones, 100 sentadillas, 3 min plancha).', 'Beber 0.5 L de agua al despertar y mantener alimentación 100% limpia.', 'Cero azúcar, cero alcohol y cero ultraprocesados durante todo el día.', 'Apagón digital 45 minutos antes de dormir para descansar 7-8 horas.'],
+ m5: ['Mantener distancia de entornos, chats o personas que aportan drama.', 'Aplicar un límite firme diciendo `No` sin culpa a lo que te desvía.', 'Invertir tiempo en un espacio o comunidad de alto crecimiento.', 'Evaluar tus relaciones por hechos y coherencia, no por palabras.'],
+ m6: ['Registrar cada gasto del día para mantener tu Disponible Real bajo control.', 'Respetar la separación de tus 3 cuentas (Vivir, Reserva y Crecer).', 'Dedicar 60 minutos a estudiar o practicar una habilidad rentable.', 'Si operaste mercado (cripto/acciones), respetar el riesgo máximo del 1%-2%.']
+};
+const itemsOf = m => m.mision || m.p.map(t => ({ t }));
+const NOTA = 'Cada noche entra a la pestaña "Hoy" y marca lo que cumpliste.';
+const DAY = 86400000;
+const isUnlocked = (u, i) => i === 0 || !!(u.seen || {})[M[i - 1].id];
+const diasOk = (u, m) => Object.values(u.closed || {}).filter(c => (c.mods ? c.mods.includes(m.id) : c.mod === m.id)).length;
+function hoyPlan(u) {
+  const k = today();
+  if (u.plan[k]) return u.plan[k];
+  const A = M.filter((m, i) => isUnlocked(u, i) && !u.done[m.id]);
+  if (!A.length) return null;
+  const d = Math.floor(Date.now() / DAY), r = d % A.length;
+  const rot = A.slice(r).concat(A.slice(0, r));
+  u.plan[k] = [0, 1, 2, 3].map(s => ({ mod: rot[s % rot.length].id, i: (d + Math.floor(s / rot.length)) % 4 }));
+  save();
+  return u.plan[k];
+}
+const keyOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function racha(u) {
+  let n = 0; const d = new Date();
+  if (!u.closed[today()]) d.setDate(d.getDate() - 1);
+  while (u.closed[keyOf(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const currentModule = u => M.find(m => !u.done[m.id]) || null;
+function settle(u, m) { if (!u.done[m.id] && diasOk(u, m) >= 7) u.done[m.id] = true; }
+function ring(m, u) {
+  const pct = u.done[m.id] ? 100 : Math.round(Math.min(diasOk(u, m), 7) / 7 * 100);
+  return `<svg class="ring" viewBox="0 0 238 238"><circle class="rt" cx="119" cy="119" r="113"/><circle class="rf" cx="119" cy="119" r="113" pathLength="100" stroke-dasharray="${pct} 100"/></svg>`;
+}
+function renderBienvenida() {
+  const u = users[cur];
+  $('#nav-bienvenida').classList.toggle('saved', !!u.welcomeShown);
+  $('#compromiso').checked = !!u.compromiso;
+  $('#cta').disabled = !u.compromiso;
+  if (!u.welcomeShown) { u.welcomeShown = true; save(); setTimeout(openWelcome, 400); }
+}
+function lockedNotice(i) {
+  const el = $('#lockmsg');
+  el.innerHTML = `Este módulo se desbloquea al abrir el <b>Módulo ${M[i - 1].n}: ${M[i - 1].t}</b>.`;
+  el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function renderHome() {
+  const u = users[cur], r = racha(u);
+  $('#wname').textContent = u.name;
+  $('#hracha').textContent = `Racha actual: ${r} ${r === 1 ? 'día' : 'días'} · Abre un módulo para habilitar el siguiente.`;
+  $('#grid').innerHTML = M.map((m, i) => {
+    const open = isUnlocked(u, i);
+    const label = u.done[m.id] ? 'Completado ✓' : (open ? 'Explorar módulo' : 'Bloqueado');
+    return `
+    <div class="orb ${u.done[m.id] ? 'done' : ''} ${open ? '' : 'locked'}" data-mod="${m.id}" data-tip="${esc(m.sub || m.d)}">
+      ${ring(m, u)}
+      <div class="num">0${i+1}</div>
+      <div class="sym">${ICONS[m.id]}</div>
+      <small>MÓDULO ${i+1}</small>
+      <h3>${m.t}</h3>
+      <span>${label}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderModule() {
+  const m = M.find(x => x.id === arg), u = users[cur];
+  if (!m) return go('home');
+  const list = itemsOf(m), dias = Math.min(diasOk(u, m), 7);
+  const pil = (m.pillars || []).map((p, i) => `
+    <div class="pill">
+      <div class="pill-top"><span class="pl">PILAR ${i+1}:</span><span class="pn">0${i+1}</span></div>
+      <h3>${p.t}</h3>
+      <p class="idea">${p.idea}</p>
+      ${p.box ? `<div class="rbox"><div class="rbox-t">${p.box.t}</div>${p.box.items.map(it => `<details><summary>${it.t}</summary><p>${it.d}</p></details>`).join('')}</div>` : ''}
+      ${p.items.map(it => `<details><summary>${svgI(it.ic)}${it.t}</summary><p>${it.d}</p></details>`).join('')}
+      <details class="more"><summary>Leer más</summary><p>${p.body}</p></details>
+    </div>`).join('');
+  $('#v-module').innerHTML = `
+    <span class="link" data-go="home">← Volver a Módulos</span>
+    <div class="m-hero">
+      <div class="m-ico">${ICONS[m.id]}</div>
+      <div class="m-kick">MÓDULO ${m.n}</div>
+      <h2 class="m-title">${m.t}</h2>
+      <p class="m-sub">${m.sub || m.d}</p>
+    </div>
+    ${m.intro ? `<div class="intro"><h3>${m.intro.t}</h3>${m.intro.p.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
+    ${pil ? `<div class="pills">${pil}</div>` : ''}
+    <div class="mission">
+      <h3 class="gold">${m.mt || 'Reto de 7 días'}</h3>
+      <p class="muted">Llevas <b>${dias} de 7</b> días cerrados en Hoy${u.done[m.id] ? ' · Módulo completado ✓' : ''}.</p>
+      <div class="bar"><div style="width:${dias / 7 * 100}%"></div></div>
+      <div class="mlist">${list.map(it => `<div class="mi"><span>${it.t}${it.d ? `<small>${it.d}</small>` : ''}</span></div>`).join('')}</div>
+      <p class="muted" style="font-size:13px;margin:0 0 14px">Las acciones diarias se marcan en la pestaña Hoy. Cada día que cierras suma un día al reto de cada módulo que apareció en Hoy.</p>
+      <button class="btn gbtn" data-go="today">Ir a Hoy →</button>
+      ${m.aviso ? `<p class="muted" style="margin:12px 0 0;font-size:12px">${m.aviso}</p>` : ''}
+    </div>`;
+}
+
+function renderToday() {
+  const u = users[cur], k = today(), plan = hoyPlan(u);
+  const head = `<span class="kicker-s">CENTRO DE EJECUCIÓN DIARIA</span><h1 class="h1 hoy-h">Tu Misión de Hoy</h1>`;
+  if (!plan) {
+    $('#v-today').innerHTML = `<div class="hoy-top"><div>${head}</div></div><div class="intro"><p>¡Completaste todos los módulos! Tu práctica diaria queda registrada en tu racha.</p></div>`;
+    return;
+  }
+  const ch = u.hoy[k] || [false, false, false, false];
+  const n = plan.filter((_, s) => ch[s]).length, pct = n / 4 * 100, closed = u.closed[k], allOk = plan.every((_, s) => ch[s]), r = racha(u);
+  const activos = [...new Set(plan.map(x => x.mod))].map(id => M.find(x => x.id === id));
+  $('#v-today').innerHTML = `
+    <div class="hoy-top">
+      <div>
+        ${head}
+        <p class="muted" style="margin:14px 0 0">Módulos activos hoy: ${activos.map(m => `<b>${m.n} ${m.t}</b>`).join(' · ')}</p>
+      </div>
+      <div class="metrics">
+        <small>RACHA ACTUAL</small>
+        <div class="big">${r} ${r === 1 ? 'DÍA' : 'DÍAS'}</div>
+        <div class="prow"><span>PROGRESO DEL DÍA: ${Math.round(pct)}%</span><span class="badge">${n} de 4 completadas</span></div>
+        <div class="bar"><div style="width:${pct}%"></div></div>
+      </div>
+    </div>
+    <div class="intro">
+      <h3>Acciones obligatorias del día</h3>
+      <p class="muted">Marca cada tarea únicamente cuando la hayas ejecutado al 100%.</p>
+      ${plan.map((sl, s) => `<label class="task ${ch[s] ? 'done' : ''}"><input type="checkbox" data-hoy="${s}" ${ch[s] ? 'checked' : ''} ${closed ? 'disabled' : ''}><span><small class="tmod">MÓDULO ${M.find(x => x.id === sl.mod).n}</small>${HOY[sl.mod][sl.i]}</span></label>`).join('')}
+    </div>
+    <div class="intro night">
+      <h3>Cierre nocturno de verdad</h3>
+      <p class="muted">Evalúa tu día antes de dormir para consolidar tu avance.</p>
+      <textarea id="win" rows="2" placeholder="Escribe en una línea cuál fue tu mayor victoria o aprendizaje de hoy..." ${closed ? 'disabled' : ''}>${closed ? esc(closed.win) : esc(u.draft || '')}</textarea>
+      <div class="right"><button class="btn gbtn" id="cerrar" ${allOk && !closed ? '' : 'disabled'}>${closed ? 'Día cerrado ✓' : 'Cerrar día y sumar racha →'}</button></div>
+    </div>`;
+}
+
+function renderAccount() {
+  const u = users[cur], done = Object.keys(u.done).length;
+  $('#v-account').innerHTML = `
+    <h2 class="gold">Mi Cuenta</h2>
+    <div class="card">
+      <p><b>Nombre:</b> ${esc(u.name)}</p>
+      <p><b>Correo:</b> ${esc(u.email)}</p>
+      <p><b>Género:</b> ${esc(u.gender)}</p>
+      <p><b>Progreso:</b> ${done} de ${M.length} módulos completados</p>
+      <div class="bar"><div style="width:${done / M.length * 100}%"></div></div>
+    </div>
+    <div class="card">
+      <h3 class="gold" style="margin-top:0">Editar nombre</h3>
+      <form id="f-name"><input type="text" name="name" value="${esc(u.name)}" required><button class="btn">Guardar nombre</button></form>
+      <div id="m-name" class="msg hidden"></div>
+    </div>
+    <div class="card">
+      <h3 class="gold" style="margin-top:0">Cambiar contraseña</h3>
+      <form id="f-pw">
+        <input type="password" name="old" placeholder="Contraseña actual" required>
+        <input type="password" name="npw" placeholder="Nueva contraseña (mínimo 6 caracteres)" minlength="6" required>
+        <button class="btn">Cambiar contraseña</button>
+      </form>
+      <div id="m-pw" class="msg hidden"></div>
+    </div>
+    <div class="card">
+      <h3 class="gold" style="margin-top:0">Eliminar mi cuenta</h3>
+      <p class="muted">Tus datos se borran de este dispositivo de inmediato. No se puede deshacer.</p>
+      <button class="btn" id="delacc" style="background:#7a1f1f;color:#fff">Eliminar mi cuenta</button>
+    </div>`;
+}
+
+function openModal(k, accept) {
+  $('#mtitle').innerHTML = `<h2 class="gold">${TXT[k][0]}</h2>`;
+  $('#mbody').innerHTML = TXT[k][1];
+  $('#maccept').classList.toggle('hidden', !accept);
+  $('#modal').classList.remove('hidden');
+  $('#mclose').focus();
+}
+
+function closeModal() { $('#modal').classList.add('hidden'); }
+
+let welcomeOpen = false;
+function openWelcome() {
+  const w = $('#welcome'), b = $('#wbox');
+  w.classList.remove('hidden'); welcomeOpen = true;
+  w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+  b.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
+  $('#wclose').focus();
+}
+function closeWelcome() {
+  if (!welcomeOpen) return;
+  welcomeOpen = false;
+  const w = $('#welcome'), b = $('#wbox'), link = $('#nav-bienvenida');
+  const t = link.getBoundingClientRect(), r = b.getBoundingClientRect();
+  const dx = (t.left + t.width / 2) - (r.left + r.width / 2), dy = (t.top + t.height / 2) - (r.top + r.height / 2);
+  const shrink = b.animate([
+    { opacity: 1, transform: 'translate(0px, 0px) scale(1)' },
+    { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(.05)` }
+  ], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+  w.animate([{ backgroundColor: 'rgba(0,0,0,0.93)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+  shrink.finished.then(() => {
+    w.getAnimations().forEach(a => a.cancel()); b.getAnimations().forEach(a => a.cancel());
+    w.classList.add('hidden');
+    link.classList.add('pulse'); setTimeout(() => link.classList.remove('pulse'), 3000);
+    toast('Mensaje guardado en Bienvenida ✦');
+    if (view === 'bienvenida') renderBienvenida();
+  });
+}
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function renderPanel() {
+  const rows = Object.values(users).map(u => {
+    const cm = currentModule(u);
+    return `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.gender)}</td><td>${cm ? cm.t : 'Completó todos'}</td><td>${M.filter(m => u.done[m.id]).length}/${M.length}</td><td>${u.last ? new Date(u.last).toLocaleString('es') : '—'}</td></tr>`;
+  }).join('');
+  $('#v-panel').innerHTML = `
+    <h2 class="gold">Panel de desarrollador</h2>
+    <p class="muted">Personas registradas: ${Object.keys(users).length}. Sin conexión muestra los datos guardados en este navegador.</p>
+    <div class="card" style="overflow:auto"><table class="tbl">
+      <tr><th>Nombre</th><th>Correo</th><th>Género</th><th>Módulo actual</th><th>Completados</th><th>Última actividad</th></tr>
+      ${rows || '<tr><td colspan="6">Sin registros</td></tr>'}
+    </table></div>
+    <p><span class="link" data-go="home">Salir del panel</span></p>`;
+}
+
+/* Esc cierra la ventana abierta (captura en fase de captura, para que funcione con cualquier foco) */
+function closeTop() {
+  if (welcomeOpen) return closeWelcome();
+  if (!$('#modal').classList.contains('hidden')) return closeModal();
+  if (location.hash === '#panel') go('home');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { e.preventDefault(); closeTop(); }
+}, true);
+
+/* ---------- Clics ---------- */
+document.addEventListener('click', e => {
+  if (e.target.id === 'terms-cb') { e.preventDefault(); return openModal('terms', true); }
+  if (e.target.id === 'modal') return closeModal();
+  if (e.target.id === 'welcome') return closeWelcome();
+  const el = e.target.closest('[data-go],[data-mod],[data-modal],#cerrar,#nav-bienvenida,#cta,#rewelcome,#delacc,#logout,#mclose,#maccept,#wclose');
+  if (!el) return;
+  if (el.id === 'logout') { cur = null; localStorage.removeItem(SES); return go('login'); }
+  if (el.id === 'delacc') {
+    if (!confirm('¿Eliminar tu cuenta y todos tus datos de este dispositivo? Esta acción no se puede deshacer.')) return;
+    delete users[cur]; save(); cur = null; localStorage.removeItem(SES);
+    return go('login');
+  }
+  if (el.id === 'mclose') return closeModal();
+  if (el.id === 'maccept') { $('#terms-cb').checked = true; return closeModal(); }
+  if (el.id === 'wclose') return closeWelcome();
+  if (el.id === 'nav-bienvenida') return go('bienvenida');
+  if (el.id === 'rewelcome') return openWelcome();
+  if (el.id === 'cta') { if (!users[cur].compromiso) return; users[cur].seen = users[cur].seen || {}; users[cur].seen.m1 = true; save(); return go('module', 'm1'); }
+  if (el.dataset.modal) return openModal(el.dataset.modal, 'accept' in el.dataset);
+  if (el.id === 'cerrar') {
+    const u = users[cur], k = today(), plan = (u.plan || {})[k], ch = u.hoy[k] || [];
+    if (!plan || u.closed[k] || !plan.every((_, s) => ch[s])) return;
+    const mods = [...new Set(plan.map(x => x.mod))];
+    u.closed[k] = { mods, win: ($('#win').value || '').trim(), at: Date.now() };
+    u.draft = ''; mods.forEach(id => settle(u, M.find(x => x.id === id))); save();
+    toast('¡Día completado! Tu racha ha aumentado');
+    return render();
+  }
+  if (el.dataset.mod) {
+    const i = M.findIndex(x => x.id === el.dataset.mod), u = users[cur];
+    if (!isUnlocked(u, i)) return lockedNotice(i);
+    u.seen = u.seen || {}; u.seen[el.dataset.mod] = true; save();
+    return go('module', el.dataset.mod);
+  }
+  if (el.classList.contains('brand')) return go(users[cur] && users[cur].compromiso ? 'home' : 'bienvenida');
+  if (el.dataset.go) {
+    if (el.dataset.go === 'recover') recStep = 1;
+    return go(el.dataset.go);
+  }
+});
+
+/* ---------- Cambios en casillas ---------- */
+document.addEventListener('change', e => {
+  const t = e.target, u = users[cur];
+  if (!u) return;
+  if (t.id === 'compromiso') { u.compromiso = t.checked ? new Date().toISOString() : null; save(); $('#cta').disabled = !t.checked; return; }
+  if (t.id === 'hoy-mod') { u.hoyMod = t.value; save(); return render(); }
+  if (t.dataset.hoy !== undefined) {
+    const k = today(); u.hoy[k] = u.hoy[k] || [false, false, false, false];
+    u.hoy[k][+t.dataset.hoy] = t.checked;
+    save(); return render();
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'win' && users[cur]) { users[cur].draft = e.target.value; save(); }
+});
+
+/* ---------- Formularios ---------- */
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, d = Object.fromEntries(new FormData(f));
+
+  if (f.id === 'f-login') {
+    const email = d.email.trim().toLowerCase(), u = users[email];
+    if (!u) return msg('m-login', 'Correo no registrado.', 'err');
+    if (await hashPw(d.pw, u.salt) !== u.hash) return msg('m-login', 'Contraseña incorrecta.', 'err');
+    cur = email; localStorage.setItem(SES, cur); return go('bienvenida');
+  }
+
+  if (f.id === 'f-register') {
+    const name = d.name.trim(), email = d.email.trim().toLowerCase();
+    if (!name) return msg('m-register', 'Escribe tu nombre.', 'err');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('m-register', 'Escribe un correo válido.', 'err');
+    if (d.pw.length < 6) return msg('m-register', 'La contraseña debe tener al menos 6 caracteres.', 'err');
+    if (!d.gender) return msg('m-register', 'Selecciona Hombre o Mujer.', 'err');
+    if (!d.terms) return msg('m-register', 'Debes aceptar los términos y condiciones.', 'err');
+    if (users[email]) return msg('m-register', 'Ya existe una cuenta con ese correo.', 'err');
+    const salt = newSalt();
+    users[email] = { name, email, gender: d.gender, salt, hash: await hashPw(d.pw, salt), done: {}, checks: {}, daily: {}, reset: null, created: Date.now(), panelConsent: new Date().toISOString(), terms: new Date().toISOString(), welcomeShown: false, last: Date.now() };
+    save(); cur = email; localStorage.setItem(SES, cur); return go('bienvenida');
+  }
+
+  if (f.id === 'f-rec1') {
+    const email = d.email.trim().toLowerCase(), u = users[email];
+    if (u) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      u.reset = { code, exp: Date.now() + 15 * 60 * 1000 }; save();
+      recEmail = email; recStep = 2; render();
+      msg('m-rec', `Modo sin conexión: tu código de recuperación es ${code} (válido 15 minutos). En la versión en línea este código se enviará a tu correo.`, 'info');
+    } else {
+      msg('m-rec', 'Si el correo está registrado, recibirás un código de recuperación.', 'info');
+    }
+    return;
+  }
+
+  if (f.id === 'f-rec2') {
+    const u = users[recEmail];
+    if (!u || !u.reset) return msg('m-rec', 'Solicita un nuevo código.', 'err');
+    if (Date.now() > u.reset.exp) return msg('m-rec', 'El código expiró. Solicita uno nuevo.', 'err');
+    if (d.code !== u.reset.code) return msg('m-rec', 'Código incorrecto.', 'err');
+    if (d.npw.length < 6) return msg('m-rec', 'La contraseña debe tener al menos 6 caracteres.', 'err');
+    u.salt = newSalt(); u.hash = await hashPw(d.npw, u.salt); u.reset = null; save();
+    msg('m-rec', 'Contraseña actualizada. Ya puedes iniciar sesión.', 'ok');
+    recStep = 1; setTimeout(() => go('login'), 1500); return;
+  }
+
+  if (f.id === 'f-name') {
+    users[cur].name = d.name.trim(); save();
+    msg('m-name', 'Nombre actualizado.', 'ok'); return;
+  }
+
+  if (f.id === 'f-pw') {
+    const u = users[cur];
+    if (await hashPw(d.old, u.salt) !== u.hash) return msg('m-pw', 'La contraseña actual no es correcta.', 'err');
+    if (d.npw.length < 6) return msg('m-pw', 'La nueva contraseña debe tener al menos 6 caracteres.', 'err');
+    u.salt = newSalt(); u.hash = await hashPw(d.npw, u.salt); save();
+    f.reset(); msg('m-pw', 'Contraseña cambiada correctamente.', 'ok'); return;
+  }
+});
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
